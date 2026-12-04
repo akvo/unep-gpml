@@ -21,9 +21,15 @@
    [jsonista.core :as j]
    [twarc.core :refer [defjob]]))
 
-(defonce ^:private leap-api-base-url "https://leap.unep.org/informea/api/2.0/legislation")
+;; The /en/ path avoids a 301 redirect from the path without a language prefix.
+(defonce ^:private leap-api-base-url "https://leap.unep.org/en/informea/api/2.0/legislation")
 (defonce ^:private leap-api-conn-timeout-ms 60000)
-(defonce ^:private leap-api-max-items-per-page 500)
+;; LEAP needs roughly 0.3-0.5s per item to build an uncached page and its gateway
+;; answers 504 after 60s, so 500 items per page timed out. 50 stays well below that.
+(defonce ^:private leap-api-max-items-per-page 50)
+;; Waits before each retry of a page that failed with a 5xx or a request exception.
+;; A retry often hits LEAP's cache once the first, slow render has finished.
+(def ^:private leap-api-retry-delays-ms [10000 30000])
 ;; TODO: To decide over a sensible value here. We should just get a couple of pages when filtering is working fine.
 (defonce ^:private leap-api-max-pages-to-process 2000)
 ;; TODO: This should be placed somewhere else to be re-used and be more visible.
@@ -56,6 +62,32 @@
                :throw-exceptions false
                :socket-timeout conn-timeout
                :connection-timeout conn-timeout}))
+
+(defn- fetch-policies-page-with-retries
+  "Fetch a page of policies, retrying on 5xx responses and request exceptions
+  (e.g. socket timeouts) after each delay in `leap-api-retry-delays-ms`.
+
+  Returns the last response. An exception that persists is returned as a
+  response without status, carrying its message as `:reason-phrase`."
+  [logger fetch-opts]
+  (loop [delays leap-api-retry-delays-ms]
+    (let [response (try
+                     (fetch-policies-from-leap-api fetch-opts)
+                     (catch Exception e
+                       {:status nil
+                        :reason-phrase (.getMessage e)}))
+          status (:status response)]
+      (if (and (seq delays)
+               (or (nil? status) (>= status 500)))
+        (do
+          (log logger :warn :leap-api-policy-importer.page-fetch-retry
+               {:page (:page fetch-opts)
+                :status status
+                :reason-phrase (:reason-phrase response)
+                :retry-in-ms (first delays)})
+          (Thread/sleep (long (first delays)))
+          (recur (rest delays)))
+        response))))
 
 (defmulti parse-policy-leap-api-field
   "Parse a policy field from LEAP API for the canonical domain representation, by `field-type`
@@ -749,7 +781,8 @@
                             :created-policies (get-in batch-data-acc [:operation-result :created-policies])
                             :updated-policies (get-in batch-data-acc [:operation-result :updated-policies])}]
       (if (< batch-idx leap-api-max-pages-to-process)
-        (let [{:keys [status] :as leap-policies-resp} (fetch-policies-from-leap-api
+        (let [{:keys [status] :as leap-policies-resp} (fetch-policies-page-with-retries
+                                                       logger
                                                        {:base-url leap-api-base-url
                                                         :conn-timeout leap-api-conn-timeout-ms
                                                         :page batch-idx
@@ -769,6 +802,11 @@
                                       :policy-status-opts policy-status-opts
                                       :policy-sub-content-types policy-sub-content-types
                                       :policy-tag-category-id policy-tag-category-id})]
+                  (log logger :info :leap-api-policy-importer.page-processed
+                       {:page batch-idx
+                        :items (count parsed-policy-batch-items)
+                        :created-policies (:created-policies import-result)
+                        :updated-policies (:updated-policies import-result)})
                   (recur (-> batch-data-acc
                              (update :operation-result #(merge-with + % (dissoc import-result :created-tags)))
                              (update :batch-idx inc)
