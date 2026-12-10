@@ -23,13 +23,19 @@
                        'gpml/profile (fn [_]
                                        main-profile)}))
 
+;; We have test-ci.edn for some CI-specific tweaks.
+;; Since Duct doesn't easily allow creating custom profiles,
+;; we'll use the :duct.profile/local profile.
+;; Copied once per run: tests run in parallel, and rewriting the file while
+;; another test reads it fails that test with "EOF while reading".
+(defonce ^:private ci-local-config
+  (delay
+    (when (System/getenv "CI")
+      (io/copy (io/reader (io/resource "gpml/test-ci.edn"))
+               (io/file "test-resources" "local.edn")))))
+
 (defn- test-system []
-  (when (System/getenv "CI")
-    ;; We have test-ci.edn for some CI-specific tweaks.
-    ;; Since Duct doesn't easily allow creating custom profiles,
-    ;; we'll use the :duct.profile/local profile.
-    (io/copy (io/reader (io/resource "gpml/test-ci.edn"))
-             (io/file "test-resources" "local.edn")))
+  @ci-local-config
 
   (-> (duct/resource "gpml/duct.edn")
       (read-config :test)
