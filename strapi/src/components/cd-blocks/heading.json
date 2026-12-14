@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_cd_blocks_headings",
+  "info": {
+    "displayName": "Heading",
+    "description": "Sub-heading inside a section",
+    "icon": "heading"
+  },
+  "options": {},
+  "attributes": {
+    "text": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

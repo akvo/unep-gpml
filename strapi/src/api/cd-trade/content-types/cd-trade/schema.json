@@ -25,50 +25,18 @@
         }
       }
     },
-    "title": {
-      "type": "string",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
-    },
-    "keyTrends": {
-      "type": "component",
-      "repeatable": true,
-      "component": "country-dashboard.list-item",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
-    },
-    "summaryLeft": {
-      "type": "richtext",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
-    },
-    "summary": {
-      "type": "richtext",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
-    },
-    "tradingPartners": {
-      "type": "richtext",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
-    },
-    "productCategories": {
-      "type": "richtext",
+    "blocks": {
+      "type": "dynamiczone",
+      "components": [
+        "cd-blocks.text",
+        "cd-blocks.heading",
+        "cd-blocks.key-trends",
+        "cd-blocks.chart",
+        "cd-blocks.text-with-chart",
+        "cd-blocks.two-columns",
+        "cd-blocks.insight-cards",
+        "cd-blocks.generic-trade-text"
+      ],
       "pluginOptions": {
         "i18n": {
           "localized": true

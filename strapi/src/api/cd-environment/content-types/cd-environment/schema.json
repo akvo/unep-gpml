@@ -25,26 +25,17 @@
         }
       }
     },
-    "title": {
-      "type": "string",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
-    },
-    "keyTrends": {
-      "type": "component",
-      "repeatable": true,
-      "component": "country-dashboard.list-item",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      }
-    },
-    "content": {
-      "type": "richtext",
+    "blocks": {
+      "type": "dynamiczone",
+      "components": [
+        "cd-blocks.text",
+        "cd-blocks.heading",
+        "cd-blocks.key-trends",
+        "cd-blocks.chart",
+        "cd-blocks.text-with-chart",
+        "cd-blocks.two-columns",
+        "cd-blocks.insight-cards"
+      ],
       "pluginOptions": {
         "i18n": {
           "localized": true

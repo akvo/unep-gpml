@@ -5,16 +5,28 @@ import { getCountryDashboardStrapiUrl } from '../utils/misc'
 
 // Strapi content type per text section of the country JSON files
 const CD_SECTIONS = {
-  production: { api: 'cd-productions', populate: 'populate=*' },
-  trade: { api: 'cd-trades', populate: 'populate=*' },
-  consumption: { api: 'cd-consumptions', populate: 'populate=*' },
-  wasteManagement: { api: 'cd-waste-managements', populate: 'populate=*' },
-  environment: { api: 'cd-environments', populate: 'populate=*' },
-  lifeCycleInsights: {
-    api: 'cd-lifecycles',
-    populate: 'populate[sections][populate]=policyOpportunities',
-  },
+  production: 'cd-productions',
+  trade: 'cd-trades',
+  consumption: 'cd-consumptions',
+  wasteManagement: 'cd-waste-managements',
+  environment: 'cd-environments',
+  lifeCycleInsights: 'cd-lifecycles',
 }
+
+// A dynamic zone only returns the components listed here, so every block type
+// must be named; the nested lists need their own populate
+const BLOCKS_POPULATE = [
+  'populate[blocks][on][cd-blocks.key-trends][populate]=items',
+  'populate[blocks][on][cd-blocks.insight-cards][populate][items][populate]=policyOpportunities',
+  ...[
+    'text',
+    'heading',
+    'chart',
+    'text-with-chart',
+    'two-columns',
+    'generic-trade-text',
+  ].map((name) => `populate[blocks][on][cd-blocks.${name}][populate]=*`),
+].join('&')
 
 // Fields kept from the JSON file: chart data is not editable in Strapi
 const JSON_ONLY_FIELDS = [
@@ -44,32 +56,38 @@ const dropEmpty = (obj) =>
 
 const listTexts = (items) => (items || []).map((item) => item.text)
 
-// Converts a Strapi CD_* entry back to the shape of the JSON file sections
-const toTextSection = (attributes) => {
-  const section = { ...attributes }
-  STRAPI_META_FIELDS.forEach((field) => delete section[field])
-
-  if (section.keyTrends) section.keyTrends = listTexts(section.keyTrends)
-  if (section.sections) {
-    section.sections = section.sections.map(
-      ({ heading, text, policyOpportunities }) =>
+// Flattens the nested lists of a block into what KeyTrends and
+// LifeCycleInsights take
+const toBlock = (block) => {
+  if (block.__component === 'cd-blocks.key-trends') {
+    return { ...block, items: listTexts(block.items) }
+  }
+  if (block.__component === 'cd-blocks.insight-cards') {
+    return {
+      ...block,
+      items: (block.items || []).map(({ heading, text, policyOpportunities }) =>
         dropEmpty({
           heading,
           text,
           policyOpportunities: listTexts(policyOpportunities),
         })
-    )
+      ),
+    }
   }
+  return block
+}
+
+// A Strapi CD_* entry becomes a text section with its blocks
+const toTextSection = (attributes) => {
+  const section = { ...attributes }
+  STRAPI_META_FIELDS.forEach((field) => delete section[field])
+  delete section.placeholders
+  if (section.blocks) section.blocks = section.blocks.map(toBlock)
   return dropEmpty(section)
 }
 
-const fetchSection = async (
-  strapiUrl,
-  { api, populate },
-  countryCode,
-  locale
-) => {
-  const url = `${strapiUrl}/api/${api}?filters[countryCode][$eq]=${countryCode}&${populate}`
+const fetchSection = async (strapiUrl, api, countryCode, locale) => {
+  const url = `${strapiUrl}/api/${api}?filters[countryCode][$eq]=${countryCode}&${BLOCKS_POPULATE}`
   const res = await axios.get(`${url}&locale=${locale}`)
   let entry = res.data?.data?.[0]
   if (!entry && locale !== 'en') {

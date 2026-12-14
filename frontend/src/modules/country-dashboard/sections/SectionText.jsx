@@ -2,7 +2,6 @@ import React from 'react'
 import { Row, Col, Tooltip } from 'antd'
 import Handlebars from 'handlebars'
 import parse, { domToReact } from 'html-react-parser'
-import { markWidgets, renderWidget, WIDGET_TAG } from '../ChartWidgets'
 import styles from './SectionText.module.scss'
 
 const parseInlineStyle = (styleStr) => {
@@ -20,20 +19,17 @@ const parseInlineStyle = (styleStr) => {
   return style
 }
 
-// `widgets` holds the data for chart placeholders such as [ImportExportCharts];
-// without it placeholders stay as plain text
-const SectionText = ({ template, placeholders = {}, widgets }) => {
+// `plain` renders the HTML as-is: no paragraph breaks from blank lines and no
+// wrapper (used by the Environment text columns)
+const SectionText = ({ template, placeholders = {}, plain = false }) => {
   if (!template) return null
 
   const compiled = Handlebars.compile(template, { noEscape: true })
-  let html = compiled(placeholders).replace(/\n\n/g, '<p></p>')
-  if (widgets) html = markWidgets(html)
+  const compiledHtml = compiled(placeholders)
+  const html = plain ? compiledHtml : compiledHtml.replace(/\n\n/g, '<p></p>')
 
   const parseOptions = {
     replace: (node) => {
-      if (widgets && node.name === WIDGET_TAG) {
-        return renderWidget(node.attribs?.name, widgets)
-      }
       if (node.name === 'strong' && node.children?.length) {
         const text = node.children.map((c) => c.data || '').join('')
         const inlineStyle = parseInlineStyle(node.attribs?.style)
@@ -69,6 +65,8 @@ const SectionText = ({ template, placeholders = {}, widgets }) => {
       return undefined
     },
   }
+
+  if (plain) return <>{parse(html, parseOptions)}</>
 
   return (
     <>

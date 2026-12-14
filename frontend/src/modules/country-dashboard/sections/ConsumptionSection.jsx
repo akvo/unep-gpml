@@ -3,7 +3,7 @@ import { Row, Col } from 'antd'
 import dynamic from 'next/dynamic'
 import SectionText from './SectionText'
 import ChartCard from '../ChartCard'
-import { placedWidgets } from '../ChartWidgets'
+import SectionBlocks from '../SectionBlocks'
 import styles from '../CountryOverview.module.scss'
 
 const PlasticConsumptionChart = dynamic(
@@ -12,10 +12,40 @@ const PlasticConsumptionChart = dynamic(
 )
 
 const ConsumptionSection = React.forwardRef(
-  ({ textContent, countryData, countryName, countryCode }, ref) => {
-    if (!textContent?.consumption) return null
+  (
+    {
+      textContent,
+      countryData,
+      countryName,
+      countryCode,
+      layers,
+      layerLoading,
+    },
+    ref
+  ) => {
+    if (textContent?.consumption?.blocks) {
+      return (
+        <div
+          ref={ref}
+          data-section="consumption"
+          className={styles.dashboardSection}
+        >
+          <h2 className={styles.sectionTitle}>Consumption</h2>
+          <SectionBlocks
+            blocks={textContent.consumption.blocks}
+            context={{
+              countryName,
+              countryData,
+              layers,
+              layerLoading,
+              production: textContent.production,
+            }}
+          />
+        </div>
+      )
+    }
 
-    const placed = placedWidgets(textContent.consumption)
+    if (!textContent?.consumption) return null
 
     return (
       <div
@@ -30,22 +60,19 @@ const ConsumptionSection = React.forwardRef(
             <SectionText
               template={textContent.consumption.content}
               placeholders={{ country: countryName }}
-              widgets={{ countryData }}
             />
           </div>
         )}
 
-        {countryData &&
-          countryCode !== 'JPN' &&
-          !placed.has('ConsumptionChart') && (
-            <Row className={styles.chartRow}>
-              <Col span={24}>
-                <ChartCard>
-                  <PlasticConsumptionChart countryData={countryData} />
-                </ChartCard>
-              </Col>
-            </Row>
-          )}
+        {countryData && countryCode !== 'JPN' && (
+          <Row className={styles.chartRow}>
+            <Col span={24}>
+              <ChartCard>
+                <PlasticConsumptionChart countryData={countryData} />
+              </ChartCard>
+            </Col>
+          </Row>
+        )}
       </div>
     )
   }

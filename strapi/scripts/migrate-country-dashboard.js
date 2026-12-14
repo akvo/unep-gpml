@@ -3,7 +3,8 @@
 
 /**
  * Migrates the custom country dashboard texts from the frontend JSON files
- * (frontend/public/data/countries/*.json) into the CD_* Strapi content types.
+ * (frontend/public/data/countries/*.json) into the CD_* Strapi content types,
+ * as blocks that reproduce the current section layouts.
  *
  * With --generic-from, the GENERIC entries are also seeded from the Category
  * text templates of that Strapi (English only).
@@ -42,61 +43,107 @@ const GENERIC_CODE = 'GENERIC';
 
 // Category (by categoryId) whose text template seeds each GENERIC entry
 const GENERIC_SOURCES = {
-  'industry-and-trade': { api: 'cd-trade', field: 'summary' },
-  'waste-management': { api: 'cd-waste-management', field: 'content' },
-  'environmental-impact': { api: 'cd-environment', field: 'content' },
+  'industry-and-trade': { api: 'cd-trade' },
+  'waste-management': { api: 'cd-waste-management' },
+  'environmental-impact': { api: 'cd-environment' },
 };
 
 const listItems = (items) => (items || []).map((text) => ({ text }));
 
-// JSON section key -> Strapi API id + field mapping
+// Block builders (cd-blocks.* components)
+const textBlock = (content, spacingBelow = 'none') => ({ __component: 'cd-blocks.text', content, spacingBelow });
+const heading = (value) => ({ __component: 'cd-blocks.heading', text: value });
+const keyTrends = (title, items) => ({ __component: 'cd-blocks.key-trends', title, items: listItems(items) });
+const chart = (name) => ({ __component: 'cd-blocks.chart', chart: name });
+const textWithChart = (content, name, layout) => ({
+  __component: 'cd-blocks.text-with-chart',
+  content,
+  chart: name,
+  layout,
+});
+const twoColumns = (left, right, layout) => ({
+  __component: 'cd-blocks.two-columns',
+  left,
+  right: right || null,
+  layout,
+});
+
+// Same split as the dashboard's Environment section: at the second <h4>, else halfway
+const splitEnvironmentContent = (html) => {
+  const secondH4 = html.indexOf('<h4', html.indexOf('<h4') + 1);
+  if (secondH4 !== -1) {
+    return [html.slice(0, secondH4).trim(), html.slice(secondH4).trim()];
+  }
+  const parts = html.split('</p>');
+  const half = Math.ceil(parts.length / 2);
+  return [parts.slice(0, half).join('</p>') + '</p>', parts.slice(half).join('</p>')];
+};
+
+// JSON section key -> Strapi API id + the blocks that reproduce the current layout
 const SECTIONS = {
   production: {
     api: 'cd-production',
-    map: (s) => ({ title: s.title, content: s.content }),
+    blocks: (s) => {
+      if (s.content && s.chartData) {
+        return [textWithChart(s.content, 'ProductionChart', 'textBesideChart')];
+      }
+      return [s.content && textBlock(s.content), s.chartData && chart('ProductionChart')];
+    },
   },
   trade: {
     api: 'cd-trade',
-    map: (s) => ({
-      title: s.title,
-      keyTrends: listItems(s.keyTrends),
-      summaryLeft: s.summaryLeft,
-      summary: s.summary,
-      tradingPartners: s.tradingPartners,
-      productCategories: s.productCategories,
-    }),
+    blocks: (s) => [
+      s.keyTrends && keyTrends('Key Trade Trends', s.keyTrends),
+      { __component: 'cd-blocks.generic-trade-text', showTrends: !s.summary },
+      s.summary && textBlock(s.summary),
+      chart('ImportExportValueChart'),
+      chart('ImportExportTonnesChart'),
+      chart('ImportExportPieCharts'),
+      heading('Top Trading Partners'),
+      s.tradingPartners
+        ? textWithChart(s.tradingPartners, 'TradingPartnersChart', 'narrowTextWideChart')
+        : chart('TradingPartnersChart'),
+      s.productCategories && heading('Top Product Categories'),
+      s.productCategories && textBlock(s.productCategories, 'large'),
+      chart('TradeCompositionCharts'),
+      chart('TopImportsTable'),
+      chart('TopExportsTable'),
+    ],
   },
   consumption: {
     api: 'cd-consumption',
-    map: (s) => ({ title: s.title, content: s.content }),
+    blocks: (s, countryCode) => [
+      s.content && textBlock(s.content),
+      countryCode !== 'JPN' && chart('ConsumptionChart'),
+    ],
   },
   wasteManagement: {
     api: 'cd-waste-management',
-    map: (s) => ({
-      title: s.title,
-      keyTrends: listItems(s.keyTrends),
-      content: s.content,
-      contentRight: s.contentRight,
-    }),
+    blocks: (s) => [
+      s.keyTrends && keyTrends('Key trends', s.keyTrends),
+      chart('WasteCharts'),
+      s.content && twoColumns(s.content, s.contentRight, 'twoColumnText'),
+    ],
   },
   environment: {
     api: 'cd-environment',
-    map: (s) => ({
-      title: s.title,
-      keyTrends: listItems(s.keyTrends),
-      content: s.content,
-    }),
+    blocks: (s) => [
+      s.keyTrends && keyTrends('Key trends', s.keyTrends),
+      s.content && twoColumns(...splitEnvironmentContent(s.content), 'twoCols'),
+    ],
   },
   lifeCycleInsights: {
     api: 'cd-lifecycle',
-    map: (s) => ({
-      title: s.title,
-      sections: (s.sections || []).map((item) => ({
-        heading: item.heading,
-        text: item.text,
-        policyOpportunities: listItems(item.policyOpportunities),
-      })),
-    }),
+    blocks: (s) => [
+      {
+        __component: 'cd-blocks.insight-cards',
+        items: (s.sections || []).map((item) => ({
+          heading: item.heading,
+          text: item.text,
+          policyOpportunities: listItems(item.policyOpportunities),
+        })),
+      },
+    ],
   },
 };
 
@@ -138,7 +185,7 @@ const migrateGeneric = async () => {
   const categories = (await res.json()).data || [];
 
   let failures = 0;
-  for (const [categoryId, { api, field }] of Object.entries(GENERIC_SOURCES)) {
+  for (const [categoryId, { api }] of Object.entries(GENERIC_SOURCES)) {
     const category = categories.find((c) => c.attributes.categoryId === categoryId);
     const textTemplate = category?.attributes?.textTemplate;
     if (!textTemplate?.template) {
@@ -151,8 +198,7 @@ const migrateGeneric = async () => {
     }
     try {
       const result = await upsert(api, GENERIC_CODE, {
-        title: category.attributes.name,
-        [field]: textTemplate.template,
+        blocks: [textBlock(textTemplate.template)],
         placeholders: textTemplate.placeholders || [],
       });
       console.log(`${GENERIC_CODE} ${api}: ${result} from category ${categoryId}`);
@@ -180,7 +226,7 @@ const main = async () => {
     const countryCode = path.basename(file, '.json');
     const { text = {} } = JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
 
-    for (const [key, { api, map }] of Object.entries(SECTIONS)) {
+    for (const [key, { api, blocks }] of Object.entries(SECTIONS)) {
       if (!hasContent(text[key])) {
         console.log(`${countryCode} ${api}: skipped (no content)`);
         continue;
@@ -190,7 +236,9 @@ const main = async () => {
         continue;
       }
       try {
-        const result = await upsert(api, countryCode, map(text[key]));
+        const result = await upsert(api, countryCode, {
+          blocks: blocks(text[key], countryCode).filter(Boolean),
+        });
         console.log(`${countryCode} ${api}: ${result}`);
       } catch (err) {
         failures += 1;

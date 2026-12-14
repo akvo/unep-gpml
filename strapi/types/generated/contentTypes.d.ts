@@ -816,13 +816,17 @@ export interface ApiCdConsumptionCdConsumption extends Schema.CollectionType {
           localized: false;
         };
       }>;
-    title: Attribute.String &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    content: Attribute.RichText &
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.insight-cards'
+      ]
+    > &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
@@ -876,19 +880,17 @@ export interface ApiCdEnvironmentCdEnvironment extends Schema.CollectionType {
           localized: false;
         };
       }>;
-    title: Attribute.String &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    keyTrends: Attribute.Component<'country-dashboard.list-item', true> &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    content: Attribute.RichText &
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.insight-cards'
+      ]
+    > &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
@@ -948,13 +950,17 @@ export interface ApiCdLifecycleCdLifecycle extends Schema.CollectionType {
           localized: false;
         };
       }>;
-    title: Attribute.String &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    sections: Attribute.Component<'country-dashboard.lifecycle-item', true> &
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.insight-cards'
+      ]
+    > &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
@@ -1008,13 +1014,17 @@ export interface ApiCdProductionCdProduction extends Schema.CollectionType {
           localized: false;
         };
       }>;
-    title: Attribute.String &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    content: Attribute.RichText &
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.insight-cards'
+      ]
+    > &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
@@ -1068,37 +1078,18 @@ export interface ApiCdTradeCdTrade extends Schema.CollectionType {
           localized: false;
         };
       }>;
-    title: Attribute.String &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    keyTrends: Attribute.Component<'country-dashboard.list-item', true> &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    summaryLeft: Attribute.RichText &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    summary: Attribute.RichText &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    tradingPartners: Attribute.RichText &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    productCategories: Attribute.RichText &
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.insight-cards',
+        'cd-blocks.generic-trade-text'
+      ]
+    > &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
@@ -1159,25 +1150,17 @@ export interface ApiCdWasteManagementCdWasteManagement
           localized: false;
         };
       }>;
-    title: Attribute.String &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    keyTrends: Attribute.Component<'country-dashboard.list-item', true> &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    content: Attribute.RichText &
-      Attribute.SetPluginOptions<{
-        i18n: {
-          localized: true;
-        };
-      }>;
-    contentRight: Attribute.RichText &
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.insight-cards'
+      ]
+    > &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;

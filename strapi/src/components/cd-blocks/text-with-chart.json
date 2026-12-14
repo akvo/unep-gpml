@@ -1,0 +1,38 @@
+{
+  "collectionName": "components_cd_blocks_text_with_charts",
+  "info": {
+    "displayName": "Text with chart",
+    "description": "Text next to a chart",
+    "icon": "layout"
+  },
+  "options": {},
+  "attributes": {
+    "content": {
+      "type": "richtext"
+    },
+    "chart": {
+      "type": "enumeration",
+      "enum": [
+        "ProductionChart",
+        "ImportExportValueChart",
+        "ImportExportTonnesChart",
+        "ImportExportPieCharts",
+        "TradingPartnersChart",
+        "TradeCompositionCharts",
+        "TopImportsTable",
+        "TopExportsTable",
+        "ConsumptionChart",
+        "WasteCharts"
+      ],
+      "required": true
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": [
+        "textBesideChart",
+        "narrowTextWideChart"
+      ],
+      "default": "textBesideChart"
+    }
+  }
+}

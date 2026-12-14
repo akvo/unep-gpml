@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_cd_blocks_two_columnss",
+  "info": {
+    "displayName": "Two columns",
+    "description": "Two text columns side by side",
+    "icon": "grid"
+  },
+  "options": {},
+  "attributes": {
+    "left": {
+      "type": "richtext"
+    },
+    "right": {
+      "type": "richtext"
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": [
+        "twoColumnText",
+        "twoCols"
+      ],
+      "default": "twoColumnText"
+    }
+  }
+}
