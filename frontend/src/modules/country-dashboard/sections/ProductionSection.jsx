@@ -2,6 +2,7 @@ import React from 'react'
 import dynamic from 'next/dynamic'
 import SectionText from './SectionText'
 import ChartCard from '../ChartCard'
+import { placedWidgets } from '../ChartWidgets'
 import styles from '../CountryOverview.module.scss'
 
 const ProductionPieChart = dynamic(
@@ -19,6 +20,8 @@ const ProductionSection = React.forwardRef(
       chartSource,
       chartSourceUrl,
     } = textContent.production
+    const showChart =
+      chartData && !placedWidgets(textContent.production).has('ProductionChart')
 
     return (
       <div
@@ -30,14 +33,15 @@ const ProductionSection = React.forwardRef(
           <h2 className={styles.sectionTitle}>Production</h2>
           {headerExtra}
         </div>
-        <div className={chartData && 'two-cols-fixed'}>
+        <div className={showChart && 'two-cols-fixed'}>
           {textContent.production.content && (
             <SectionText
               template={textContent.production.content}
               placeholders={{ country: countryName }}
+              widgets={{ production: textContent.production }}
             />
           )}
-          {chartData && (
+          {showChart && (
             <ChartCard>
               <ProductionPieChart
                 chartData={chartData}

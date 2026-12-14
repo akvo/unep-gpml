@@ -2,6 +2,7 @@ import React from 'react'
 import { Row, Col, Tooltip } from 'antd'
 import Handlebars from 'handlebars'
 import parse, { domToReact } from 'html-react-parser'
+import { markWidgets, renderWidget, WIDGET_TAG } from '../ChartWidgets'
 import styles from './SectionText.module.scss'
 
 const parseInlineStyle = (styleStr) => {
@@ -19,14 +20,20 @@ const parseInlineStyle = (styleStr) => {
   return style
 }
 
-const SectionText = ({ template, placeholders = {} }) => {
+// `widgets` holds the data for chart placeholders such as [ImportExportCharts];
+// without it placeholders stay as plain text
+const SectionText = ({ template, placeholders = {}, widgets }) => {
   if (!template) return null
 
   const compiled = Handlebars.compile(template, { noEscape: true })
-  const html = compiled(placeholders).replace(/\n\n/g, '<p></p>')
+  let html = compiled(placeholders).replace(/\n\n/g, '<p></p>')
+  if (widgets) html = markWidgets(html)
 
   const parseOptions = {
     replace: (node) => {
+      if (widgets && node.name === WIDGET_TAG) {
+        return renderWidget(node.attribs?.name, widgets)
+      }
       if (node.name === 'strong' && node.children?.length) {
         const text = node.children.map((c) => c.data || '').join('')
         const inlineStyle = parseInlineStyle(node.attribs?.style)

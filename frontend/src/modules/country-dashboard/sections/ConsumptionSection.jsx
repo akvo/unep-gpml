@@ -3,6 +3,7 @@ import { Row, Col } from 'antd'
 import dynamic from 'next/dynamic'
 import SectionText from './SectionText'
 import ChartCard from '../ChartCard'
+import { placedWidgets } from '../ChartWidgets'
 import styles from '../CountryOverview.module.scss'
 
 const PlasticConsumptionChart = dynamic(
@@ -13,6 +14,8 @@ const PlasticConsumptionChart = dynamic(
 const ConsumptionSection = React.forwardRef(
   ({ textContent, countryData, countryName, countryCode }, ref) => {
     if (!textContent?.consumption) return null
+
+    const placed = placedWidgets(textContent.consumption)
 
     return (
       <div
@@ -27,19 +30,22 @@ const ConsumptionSection = React.forwardRef(
             <SectionText
               template={textContent.consumption.content}
               placeholders={{ country: countryName }}
+              widgets={{ countryData }}
             />
           </div>
         )}
 
-        {countryData && countryCode !== 'JPN' && (
-          <Row className={styles.chartRow}>
-            <Col span={24}>
-              <ChartCard>
-                <PlasticConsumptionChart countryData={countryData} />
-              </ChartCard>
-            </Col>
-          </Row>
-        )}
+        {countryData &&
+          countryCode !== 'JPN' &&
+          !placed.has('ConsumptionChart') && (
+            <Row className={styles.chartRow}>
+              <Col span={24}>
+                <ChartCard>
+                  <PlasticConsumptionChart countryData={countryData} />
+                </ChartCard>
+              </Col>
+            </Row>
+          )}
       </div>
     )
   }

@@ -1,0 +1,45 @@
+{
+  "kind": "collectionType",
+  "collectionName": "cd_consumptions",
+  "info": {
+    "singularName": "cd-consumption",
+    "pluralName": "cd-consumptions",
+    "displayName": "CD_Consumption",
+    "description": "Country Dashboard: Consumption section text"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "countryCode": {
+      "type": "string",
+      "required": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "content": {
+      "type": "richtext",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    }
+  }
+}

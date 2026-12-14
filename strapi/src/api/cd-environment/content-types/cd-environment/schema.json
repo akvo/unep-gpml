@@ -1,0 +1,63 @@
+{
+  "kind": "collectionType",
+  "collectionName": "cd_environments",
+  "info": {
+    "singularName": "cd-environment",
+    "pluralName": "cd-environments",
+    "displayName": "CD_Environment",
+    "description": "Country Dashboard: Environment section text"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "countryCode": {
+      "type": "string",
+      "required": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "keyTrends": {
+      "type": "component",
+      "repeatable": true,
+      "component": "country-dashboard.list-item",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "content": {
+      "type": "richtext",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "placeholders": {
+      "type": "json",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    }
+  }
+}

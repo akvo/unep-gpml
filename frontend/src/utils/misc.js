@@ -295,6 +295,12 @@ export function getStrapiUrl() {
   return `https://${domains[$env]}/strapi`
 }
 
+// Country Dashboard content can be served from a separate (e.g. local) Strapi
+// while the rest of the site keeps using the environment's Strapi
+export function getCountryDashboardStrapiUrl() {
+  return process.env.NEXT_PUBLIC_CD_STRAPI_URL || getStrapiUrl()
+}
+
 export function getBaseUrl() {
   let $env = process.env.NEXT_PUBLIC_ENV
   const domains = {
