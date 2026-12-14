@@ -40,7 +40,6 @@ const ProductionSection = React.forwardRef(
               countryData,
               layers,
               layerLoading,
-              production: textContent.production,
             }}
           />
         </div>

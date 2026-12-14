@@ -48,7 +48,6 @@ const WasteManagementSection = React.forwardRef(
               countryData,
               layers,
               layerLoading,
-              production: textContent.production,
             }}
           />
           <WFDStudies countryCode={countryCode} />

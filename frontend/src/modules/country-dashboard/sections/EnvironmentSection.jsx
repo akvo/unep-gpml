@@ -69,7 +69,6 @@ const EnvironmentSection = React.forwardRef(
               countryData,
               layers,
               layerLoading,
-              production: textContent.production,
             }}
           />
         </div>

@@ -32,8 +32,10 @@
         "cd-blocks.heading",
         "cd-blocks.key-trends",
         "cd-blocks.chart",
+        "cd-blocks.custom-chart",
         "cd-blocks.text-with-chart",
         "cd-blocks.two-columns",
+        "cd-blocks.products-table",
         "cd-blocks.insight-cards"
       ],
       "pluginOptions": {

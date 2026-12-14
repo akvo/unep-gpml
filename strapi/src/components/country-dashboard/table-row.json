@@ -1,0 +1,29 @@
+{
+  "collectionName": "components_country_dashboard_table_rows",
+  "info": {
+    "displayName": "TableRow",
+    "description": "A category heading or a product line of a products table"
+  },
+  "options": {},
+  "attributes": {
+    "rowType": {
+      "type": "enumeration",
+      "enum": [
+        "category",
+        "product"
+      ],
+      "default": "product",
+      "required": true
+    },
+    "hsCode": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "required": true
+    },
+    "value": {
+      "type": "decimal"
+    }
+  }
+}

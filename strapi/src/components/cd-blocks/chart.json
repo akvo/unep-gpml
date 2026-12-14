@@ -2,7 +2,7 @@
   "collectionName": "components_cd_blocks_charts",
   "info": {
     "displayName": "Chart",
-    "description": "One of the dashboard charts",
+    "description": "A preset chart whose data comes from the map layers",
     "icon": "chartPie"
   },
   "options": {},
@@ -10,15 +10,9 @@
     "chart": {
       "type": "enumeration",
       "enum": [
-        "ProductionChart",
         "ImportExportValueChart",
         "ImportExportTonnesChart",
         "ImportExportPieCharts",
-        "TradingPartnersChart",
-        "TradeCompositionCharts",
-        "TopImportsTable",
-        "TopExportsTable",
-        "ConsumptionChart",
         "WasteCharts"
       ],
       "required": true

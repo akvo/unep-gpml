@@ -822,8 +822,10 @@ export interface ApiCdConsumptionCdConsumption extends Schema.CollectionType {
         'cd-blocks.heading',
         'cd-blocks.key-trends',
         'cd-blocks.chart',
+        'cd-blocks.custom-chart',
         'cd-blocks.text-with-chart',
         'cd-blocks.two-columns',
+        'cd-blocks.products-table',
         'cd-blocks.insight-cards'
       ]
     > &
@@ -886,8 +888,10 @@ export interface ApiCdEnvironmentCdEnvironment extends Schema.CollectionType {
         'cd-blocks.heading',
         'cd-blocks.key-trends',
         'cd-blocks.chart',
+        'cd-blocks.custom-chart',
         'cd-blocks.text-with-chart',
         'cd-blocks.two-columns',
+        'cd-blocks.products-table',
         'cd-blocks.insight-cards'
       ]
     > &
@@ -956,8 +960,10 @@ export interface ApiCdLifecycleCdLifecycle extends Schema.CollectionType {
         'cd-blocks.heading',
         'cd-blocks.key-trends',
         'cd-blocks.chart',
+        'cd-blocks.custom-chart',
         'cd-blocks.text-with-chart',
         'cd-blocks.two-columns',
+        'cd-blocks.products-table',
         'cd-blocks.insight-cards'
       ]
     > &
@@ -1020,8 +1026,10 @@ export interface ApiCdProductionCdProduction extends Schema.CollectionType {
         'cd-blocks.heading',
         'cd-blocks.key-trends',
         'cd-blocks.chart',
+        'cd-blocks.custom-chart',
         'cd-blocks.text-with-chart',
         'cd-blocks.two-columns',
+        'cd-blocks.products-table',
         'cd-blocks.insight-cards'
       ]
     > &
@@ -1084,8 +1092,10 @@ export interface ApiCdTradeCdTrade extends Schema.CollectionType {
         'cd-blocks.heading',
         'cd-blocks.key-trends',
         'cd-blocks.chart',
+        'cd-blocks.custom-chart',
         'cd-blocks.text-with-chart',
         'cd-blocks.two-columns',
+        'cd-blocks.products-table',
         'cd-blocks.insight-cards',
         'cd-blocks.generic-trade-text'
       ]
@@ -1156,8 +1166,10 @@ export interface ApiCdWasteManagementCdWasteManagement
         'cd-blocks.heading',
         'cd-blocks.key-trends',
         'cd-blocks.chart',
+        'cd-blocks.custom-chart',
         'cd-blocks.text-with-chart',
         'cd-blocks.two-columns',
+        'cd-blocks.products-table',
         'cd-blocks.insight-cards'
       ]
     > &

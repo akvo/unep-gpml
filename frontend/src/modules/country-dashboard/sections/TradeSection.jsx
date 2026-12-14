@@ -62,7 +62,6 @@ const TradeSection = React.forwardRef(
               countryData,
               layers,
               layerLoading,
-              production: textContent.production,
               strapiTradeContent,
             }}
           />

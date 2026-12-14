@@ -17,11 +17,13 @@ const CD_SECTIONS = {
 // must be named; the nested lists need their own populate
 const BLOCKS_POPULATE = [
   'populate[blocks][on][cd-blocks.key-trends][populate]=items',
+  'populate[blocks][on][cd-blocks.products-table][populate]=rows',
   'populate[blocks][on][cd-blocks.insight-cards][populate][items][populate]=policyOpportunities',
   ...[
     'text',
     'heading',
     'chart',
+    'custom-chart',
     'text-with-chart',
     'two-columns',
     'generic-trade-text',

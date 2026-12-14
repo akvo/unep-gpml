@@ -20,7 +20,6 @@ const LifeCycleInsightsSection = React.forwardRef(
               countryData,
               layers,
               layerLoading,
-              production: textContent.production,
             }}
           />
         </div>

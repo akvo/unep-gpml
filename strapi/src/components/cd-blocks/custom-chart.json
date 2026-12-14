@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_cd_blocks_custom_charts",
+  "info": {
+    "displayName": "Custom chart",
+    "description": "A chart whose data and settings are edited here. Two half-width charts in a row sit side by side",
+    "icon": "chartBubble"
+  },
+  "options": {},
+  "attributes": {
+    "width": {
+      "type": "enumeration",
+      "enum": [
+        "full",
+        "half"
+      ],
+      "default": "full"
+    },
+    "chart": {
+      "type": "component",
+      "repeatable": false,
+      "component": "country-dashboard.chart-definition",
+      "required": true
+    }
+  }
+}

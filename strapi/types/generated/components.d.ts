@@ -4,24 +4,33 @@ export interface CdBlocksChart extends Schema.Component {
   collectionName: 'components_cd_blocks_charts';
   info: {
     displayName: 'Chart';
-    description: 'One of the dashboard charts';
+    description: 'A preset chart whose data comes from the map layers';
     icon: 'chartPie';
   };
   attributes: {
     chart: Attribute.Enumeration<
       [
-        'ProductionChart',
         'ImportExportValueChart',
         'ImportExportTonnesChart',
         'ImportExportPieCharts',
-        'TradingPartnersChart',
-        'TradeCompositionCharts',
-        'TopImportsTable',
-        'TopExportsTable',
-        'ConsumptionChart',
         'WasteCharts'
       ]
     > &
+      Attribute.Required;
+  };
+}
+
+export interface CdBlocksCustomChart extends Schema.Component {
+  collectionName: 'components_cd_blocks_custom_charts';
+  info: {
+    displayName: 'Custom chart';
+    description: 'A chart whose data and settings are edited here. Two half-width charts in a row sit side by side';
+    icon: 'chartBubble';
+  };
+  attributes: {
+    width: Attribute.Enumeration<['full', 'half']> &
+      Attribute.DefaultTo<'full'>;
+    chart: Attribute.Component<'country-dashboard.chart-definition'> &
       Attribute.Required;
   };
 }
@@ -75,30 +84,39 @@ export interface CdBlocksKeyTrends extends Schema.Component {
   };
 }
 
+export interface CdBlocksProductsTable extends Schema.Component {
+  collectionName: 'components_cd_blocks_products_tables';
+  info: {
+    displayName: 'Products table';
+    description: 'Table of top product categories ({{country}} is replaced in the title)';
+    icon: 'grid';
+  };
+  attributes: {
+    title: Attribute.String & Attribute.Required;
+    rows: Attribute.Component<'country-dashboard.table-row', true>;
+    sourceLabel: Attribute.String & Attribute.DefaultTo<'WTO 2023'>;
+    sourceUrl: Attribute.String & Attribute.DefaultTo<'https://www.wto.org/'>;
+  };
+}
+
 export interface CdBlocksTextWithChart extends Schema.Component {
   collectionName: 'components_cd_blocks_text_with_charts';
   info: {
     displayName: 'Text with chart';
-    description: 'Text next to a chart';
+    description: 'Text next to a chart: set a custom chart, or pick a preset';
     icon: 'layout';
   };
   attributes: {
     content: Attribute.RichText;
+    customChart: Attribute.Component<'country-dashboard.chart-definition'>;
     chart: Attribute.Enumeration<
       [
-        'ProductionChart',
         'ImportExportValueChart',
         'ImportExportTonnesChart',
         'ImportExportPieCharts',
-        'TradingPartnersChart',
-        'TradeCompositionCharts',
-        'TopImportsTable',
-        'TopExportsTable',
-        'ConsumptionChart',
         'WasteCharts'
       ]
-    > &
-      Attribute.Required;
+    >;
     layout: Attribute.Enumeration<['textBesideChart', 'narrowTextWideChart']> &
       Attribute.DefaultTo<'textBesideChart'>;
   };
@@ -133,6 +151,55 @@ export interface CdBlocksTwoColumns extends Schema.Component {
   };
 }
 
+export interface CountryDashboardChartDefinition extends Schema.Component {
+  collectionName: 'components_country_dashboard_chart_definitions';
+  info: {
+    displayName: 'ChartDefinition';
+    description: 'A chart built in Strapi. Data: paste from Excel (first row = series names, then one row per category)';
+  };
+  attributes: {
+    title: Attribute.String;
+    subtitle: Attribute.String;
+    chartType: Attribute.Enumeration<
+      ['bar', 'stackedBar', 'line', 'pie', 'donut']
+    > &
+      Attribute.Required &
+      Attribute.DefaultTo<'bar'>;
+    data: Attribute.Text & Attribute.Required;
+    yAxisLabel: Attribute.String;
+    unit: Attribute.String;
+    decimals: Attribute.Integer &
+      Attribute.SetMinMax<{
+        min: 0;
+        max: 6;
+      }> &
+      Attribute.DefaultTo<1>;
+    thousandsSeparator: Attribute.Boolean & Attribute.DefaultTo<true>;
+    colors: Attribute.String;
+    legendPosition: Attribute.Enumeration<['top', 'bottom', 'none']> &
+      Attribute.DefaultTo<'bottom'>;
+    titleStyle: Attribute.Enumeration<['bold', 'heavy', 'light']> &
+      Attribute.DefaultTo<'bold'>;
+    titleWrap: Attribute.Enumeration<['mobile', 'always', 'never']> &
+      Attribute.DefaultTo<'mobile'>;
+    titlePosition: Attribute.Enumeration<['top', 'bottom']> &
+      Attribute.DefaultTo<'top'>;
+    height: Attribute.Integer &
+      Attribute.SetMinMax<{
+        min: 200;
+        max: 1000;
+      }> &
+      Attribute.DefaultTo<440>;
+    mobileHeight: Attribute.Integer &
+      Attribute.SetMinMax<{
+        min: 200;
+        max: 1000;
+      }>;
+    sourceLabel: Attribute.String;
+    sourceUrl: Attribute.String;
+  };
+}
+
 export interface CountryDashboardLifecycleItem extends Schema.Component {
   collectionName: 'components_country_dashboard_lifecycle_items';
   info: {
@@ -160,6 +227,22 @@ export interface CountryDashboardListItem extends Schema.Component {
   };
 }
 
+export interface CountryDashboardTableRow extends Schema.Component {
+  collectionName: 'components_country_dashboard_table_rows';
+  info: {
+    displayName: 'TableRow';
+    description: 'A category heading or a product line of a products table';
+  };
+  attributes: {
+    rowType: Attribute.Enumeration<['category', 'product']> &
+      Attribute.Required &
+      Attribute.DefaultTo<'product'>;
+    hsCode: Attribute.String;
+    description: Attribute.String & Attribute.Required;
+    value: Attribute.Decimal;
+  };
+}
+
 export interface ValuePerCountryValuePerCountry extends Schema.Component {
   collectionName: 'components_value_per_country_value_per_countries';
   info: {
@@ -179,15 +262,19 @@ declare module '@strapi/types' {
   export module Shared {
     export interface Components {
       'cd-blocks.chart': CdBlocksChart;
+      'cd-blocks.custom-chart': CdBlocksCustomChart;
       'cd-blocks.generic-trade-text': CdBlocksGenericTradeText;
       'cd-blocks.heading': CdBlocksHeading;
       'cd-blocks.insight-cards': CdBlocksInsightCards;
       'cd-blocks.key-trends': CdBlocksKeyTrends;
+      'cd-blocks.products-table': CdBlocksProductsTable;
       'cd-blocks.text-with-chart': CdBlocksTextWithChart;
       'cd-blocks.text': CdBlocksText;
       'cd-blocks.two-columns': CdBlocksTwoColumns;
+      'country-dashboard.chart-definition': CountryDashboardChartDefinition;
       'country-dashboard.lifecycle-item': CountryDashboardLifecycleItem;
       'country-dashboard.list-item': CountryDashboardListItem;
+      'country-dashboard.table-row': CountryDashboardTableRow;
       'value-per-country.value-per-country': ValuePerCountryValuePerCountry;
     }
   }

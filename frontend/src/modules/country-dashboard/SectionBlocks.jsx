@@ -2,6 +2,7 @@ import React from 'react'
 import { Row, Col } from 'antd'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
+import Handlebars from 'handlebars'
 import ChartCard from './ChartCard'
 import SectionText from './sections/SectionText'
 import KeyTrends from './sections/KeyTrends'
@@ -15,10 +16,6 @@ import styles from './CountryOverview.module.scss'
  * content moved to Strapi, so migrated pages look the same.
  */
 
-const ProductionPieChart = dynamic(
-  () => import('./charts/ProductionPieChart'),
-  { ssr: false }
-)
 const PlasticImportExportChart = dynamic(
   () => import('./charts/PlasticImportExportChart'),
   { ssr: false }
@@ -31,21 +28,12 @@ const PlasticImportExportPieCharts = dynamic(
   () => import('./charts/PlasticImportExportPieChart'),
   { ssr: false }
 )
-const TradingPartnersBarChart = dynamic(
-  () => import('./charts/TradingPartnersBarChart'),
-  { ssr: false }
-)
-const TradeCompositionPieChart = dynamic(
-  () => import('./charts/TradeCompositionPieChart'),
-  { ssr: false }
-)
-const TopProductsTable = dynamic(() => import('./charts/TopProductsTable'), {
+const CustomChart = dynamic(() => import('./charts/CustomChart'), {
   ssr: false,
 })
-const PlasticConsumptionChart = dynamic(
-  () => import('./charts/PlasticConsumptionChart'),
-  { ssr: false }
-)
+const ProductsTable = dynamic(() => import('./charts/ProductsTable'), {
+  ssr: false,
+})
 const MSWGenerationChart = dynamic(() => import('./charts/MSWGeneration'), {
   ssr: false,
 })
@@ -66,21 +54,9 @@ const WasteChart = ({ Chart, layers, layerLoading }) => {
   )
 }
 
-// Chart block options (cd-blocks.chart `chart` enumeration). `single` charts
-// render in one card, `pair` charts side by side, `table` without a card.
+// Preset charts (cd-blocks.chart `chart` enumeration), fed by the map layers.
+// `single` charts render in one card, `pair` charts side by side.
 const CHARTS = {
-  ProductionChart: {
-    layout: 'single',
-    render: ({ production }) =>
-      production?.chartData && (
-        <ProductionPieChart
-          chartData={production.chartData}
-          chartTitle={production.chartTitle}
-          chartSource={production.chartSource}
-          chartSourceUrl={production.chartSourceUrl}
-        />
-      ),
-  },
   ImportExportValueChart: {
     layout: 'single',
     render: ({ layers, layerLoading }) => (
@@ -107,46 +83,6 @@ const CHARTS = {
         loading={layerLoading}
       />,
     ],
-  },
-  TradingPartnersChart: {
-    layout: 'single',
-    render: ({ countryData }) =>
-      countryData && <TradingPartnersBarChart countryData={countryData} />,
-  },
-  TradeCompositionCharts: {
-    layout: 'pair',
-    render: ({ countryData }) =>
-      countryData && [
-        <TradeCompositionPieChart countryData={countryData} type="import" />,
-        <TradeCompositionPieChart countryData={countryData} type="export" />,
-      ],
-  },
-  TopImportsTable: {
-    layout: 'table',
-    render: ({ countryData, countryName }) =>
-      countryData && (
-        <TopProductsTable
-          countryData={countryData}
-          type="import"
-          countryName={countryName}
-        />
-      ),
-  },
-  TopExportsTable: {
-    layout: 'table',
-    render: ({ countryData, countryName }) =>
-      countryData && (
-        <TopProductsTable
-          countryData={countryData}
-          type="export"
-          countryName={countryName}
-        />
-      ),
-  },
-  ConsumptionChart: {
-    layout: 'single',
-    render: ({ countryData }) =>
-      countryData && <PlasticConsumptionChart countryData={countryData} />,
   },
   WasteCharts: {
     layout: 'pair',
@@ -183,13 +119,6 @@ const ChartBlock = ({ chart, context }) => {
       </Row>
     )
   }
-  if (def.layout === 'table') {
-    return (
-      <div className={`${styles.chartRow} ${styles.fullWidthMobile}`}>
-        {rendered}
-      </div>
-    )
-  }
   return (
     <Row className={styles.chartRow}>
       <Col span={24}>
@@ -199,9 +128,19 @@ const ChartBlock = ({ chart, context }) => {
   )
 }
 
-const TextWithChartBlock = ({ content, chart, layout, context }) => {
+const TextWithChartBlock = ({
+  content,
+  customChart,
+  chart,
+  layout,
+  context,
+}) => {
   const def = CHARTS[chart]
-  const rendered = def?.layout === 'single' ? def.render(context) : null
+  const rendered = customChart ? (
+    <CustomChart chart={customChart} countryName={context.countryName} />
+  ) : def?.layout === 'single' ? (
+    def.render(context)
+  ) : null
   const placeholders = { country: context.countryName }
 
   if (layout === 'narrowTextWideChart') {
@@ -230,6 +169,32 @@ const TextWithChartBlock = ({ content, chart, layout, context }) => {
   )
 }
 
+const CustomChartBlock = ({ chart, countryName }) => (
+  <Row className={styles.chartRow}>
+    <Col span={24}>
+      <ChartCard>
+        <CustomChart chart={chart} countryName={countryName} />
+      </ChartCard>
+    </Col>
+  </Row>
+)
+
+// Consecutive half-width custom charts share a row, two per row
+const HalfChartsRow = ({ blocks, countryName }) => (
+  <Row gutter={[16, 16]} className={styles.chartRow}>
+    {blocks.map((block, i) => (
+      <Col xs={24} md={12} key={block.id ?? i}>
+        <ChartCard>
+          <CustomChart chart={block.chart} countryName={countryName} />
+        </ChartCard>
+      </Col>
+    ))}
+  </Row>
+)
+
+const isHalfChart = (block) =>
+  block.__component === 'cd-blocks.custom-chart' && block.width === 'half'
+
 const TwoColumnsBlock = ({ left, right, layout, countryName }) => {
   const placeholders = { country: countryName }
   if (!left) return null
@@ -252,6 +217,40 @@ const TwoColumnsBlock = ({ left, right, layout, countryName }) => {
     <div className={styles.twoColumnText}>
       <SectionText template={left} placeholders={placeholders} />
       {right && <SectionText template={right} placeholders={placeholders} />}
+    </div>
+  )
+}
+
+// Products table edited in Strapi: category rows head the product rows below them
+const ProductsTableBlock = ({
+  title,
+  rows,
+  sourceLabel,
+  sourceUrl,
+  countryName,
+}) => {
+  const dataSource = (rows || []).map((row, i) =>
+    row.rowType === 'category'
+      ? { key: `group-${i}`, _isGroup: true, _groupLabel: row.description }
+      : {
+          key: i,
+          IMPORTS: row.hsCode,
+          __EMPTY: row.description,
+          __EMPTY_1: row.value,
+        }
+  )
+  const compiledTitle = Handlebars.compile(title || '', { noEscape: true })({
+    country: countryName || 'the country',
+  })
+
+  return (
+    <div className={`${styles.chartRow} ${styles.fullWidthMobile}`}>
+      <ProductsTable
+        dataSource={dataSource}
+        title={compiledTitle}
+        sourceLabel={sourceLabel || undefined}
+        sourceUrl={sourceUrl || undefined}
+      />
     </div>
   )
 }
@@ -314,10 +313,19 @@ const renderBlock = (block, context) => {
       )
     case 'cd-blocks.chart':
       return <ChartBlock chart={block.chart} context={context} />
+    case 'cd-blocks.custom-chart':
+      return (
+        <CustomChartBlock
+          chart={block.chart}
+          countryName={context.countryName}
+        />
+      )
     case 'cd-blocks.text-with-chart':
       return <TextWithChartBlock {...block} context={context} />
     case 'cd-blocks.two-columns':
       return <TwoColumnsBlock {...block} countryName={context.countryName} />
+    case 'cd-blocks.products-table':
+      return <ProductsTableBlock {...block} countryName={context.countryName} />
     case 'cd-blocks.insight-cards':
       return (
         <LifeCycleInsights
@@ -337,18 +345,39 @@ const renderBlock = (block, context) => {
   }
 }
 
+// Pairs up consecutive half-width charts; every other block stands alone
+const groupBlocks = (blocks) =>
+  (blocks || []).reduce((groups, block) => {
+    const last = groups[groups.length - 1]
+    if (isHalfChart(block) && last?.half && last.blocks.length < 2) {
+      last.blocks.push(block)
+    } else {
+      groups.push({ half: isHalfChart(block), blocks: [block] })
+    }
+    return groups
+  }, [])
+
 /**
  * `context` carries what the blocks need from the section: countryName,
- * countryData, layers, layerLoading, production (chart data from the JSON
- * file) and, for Trade, strapiTradeContent.
+ * countryData, layers, layerLoading and, for Trade, strapiTradeContent.
  */
 const SectionBlocks = ({ blocks, context }) => (
   <>
-    {(blocks || []).map((block, i) => (
-      <React.Fragment key={`${block.__component}-${block.id ?? i}`}>
-        {renderBlock(block, context)}
-      </React.Fragment>
-    ))}
+    {groupBlocks(blocks).map((group, i) => {
+      const first = group.blocks[0]
+      return (
+        <React.Fragment key={`${first.__component}-${first.id ?? i}`}>
+          {group.half ? (
+            <HalfChartsRow
+              blocks={group.blocks}
+              countryName={context.countryName}
+            />
+          ) : (
+            renderBlock(first, context)
+          )}
+        </React.Fragment>
+      )
+    })}
   </>
 )
 

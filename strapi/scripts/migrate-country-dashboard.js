@@ -55,10 +55,10 @@ const textBlock = (content, spacingBelow = 'none') => ({ __component: 'cd-blocks
 const heading = (value) => ({ __component: 'cd-blocks.heading', text: value });
 const keyTrends = (title, items) => ({ __component: 'cd-blocks.key-trends', title, items: listItems(items) });
 const chart = (name) => ({ __component: 'cd-blocks.chart', chart: name });
-const textWithChart = (content, name, layout) => ({
+const textWithChart = (content, chartDefinition, layout) => ({
   __component: 'cd-blocks.text-with-chart',
   content,
-  chart: name,
+  customChart: chartDefinition,
   layout,
 });
 const twoColumns = (left, right, layout) => ({
@@ -67,6 +67,174 @@ const twoColumns = (left, right, layout) => ({
   right: right || null,
   layout,
 });
+
+// Same rows as the dashboard's TopProductsTable built from the WTO_tables sheet:
+// the EXPORTS row separates imports from exports, "HS Code" rows are headers,
+// non-numeric codes are category rows
+const productRows = (wtoRows, type) => {
+  const separator = wtoRows.findIndex(
+    (r) => r.IMPORTS && String(r.IMPORTS).trim().toUpperCase() === 'EXPORTS'
+  );
+  let rows = wtoRows;
+  if (separator !== -1) {
+    rows = type === 'import' ? wtoRows.slice(0, separator) : wtoRows.slice(separator + 1);
+  }
+  return rows
+    .filter((r) => r.IMPORTS != null && String(r.IMPORTS).trim() !== 'HS Code')
+    .map((r) =>
+      isNaN(r.IMPORTS)
+        ? { rowType: 'category', description: String(r.IMPORTS).trim() }
+        : {
+            rowType: 'product',
+            hsCode: String(r.IMPORTS),
+            description: r.__EMPTY,
+            value: r.__EMPTY_1 ?? null,
+          }
+    );
+};
+
+const productsTable = (sheets, type) => {
+  const wtoRows = sheets?.WTO_tables;
+  if (!wtoRows?.length) return null;
+  return {
+    __component: 'cd-blocks.products-table',
+    title:
+      type === 'import'
+        ? 'Top plastic product categories imported into {{country}} in 2022'
+        : 'Top plastic product categories exported from {{country}} in 2022',
+    rows: productRows(wtoRows, type),
+    sourceLabel: 'WTO 2023',
+    sourceUrl: 'https://www.wto.org/',
+  };
+};
+
+// Chart definitions (country-dashboard.chart-definition) built from the same
+// sheet rows as the dashboard's chart components; data is tab-separated
+const UNCTAD_SOURCE = {
+  sourceLabel: 'UNCTAD 2023',
+  sourceUrl:
+    'https://unctad.org/publication/global-trade-plastics-insights-first-life-cycle-trade-database',
+};
+const WTO_SOURCE = { sourceLabel: 'WTO 2023', sourceUrl: 'https://www.wto.org/' };
+const toTsv = (header, rows) => [header, ...rows].map((r) => r.join('\t')).join('\n');
+const round1 = (v) => parseFloat(Number(v).toFixed(1));
+
+const REGIONS = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'];
+const tradingPartnersChart = (sheets) => {
+  const rows = sheets?.['UNCTAD$partners'] || [];
+  const layouts = [
+    ['__EMPTY_3', ['__EMPTY_4', '__EMPTY_5', '__EMPTY_6', '__EMPTY_7', '__EMPTY_8']],
+    ['__EMPTY_14', ['__EMPTY_15', '__EMPTY_16', '__EMPTY_17', '__EMPTY_18', '__EMPTY_19']],
+  ];
+  for (const [labelKey, regionKeys] of layouts) {
+    const find = (label) =>
+      rows.find((r) => r[labelKey] === label && typeof r[regionKeys[0]] === 'number');
+    const importRow = find('Import of total plastics');
+    const exportRow = find('Export of total plastics');
+    if (!importRow && !exportRow) continue;
+    const value = (row, key) => (row && row[key] != null ? round1(row[key]) : 0);
+    return {
+      title: 'Import and export of total plastics (2022)',
+      chartType: 'stackedBar',
+      data: toTsv(
+        ['Region', 'Import of total plastics', 'Export of total plastics'],
+        REGIONS.map((region, i) => [
+          region,
+          value(importRow, regionKeys[i]),
+          value(exportRow, regionKeys[i]),
+        ])
+      ),
+      yAxisLabel: 'Value (million USD)',
+      unit: 'million USD',
+      decimals: 3,
+      colors: '#5BA8A0, #384E85',
+      legendPosition: 'top',
+      titleStyle: 'light',
+      titleWrap: 'never',
+      height: 460,
+      ...UNCTAD_SOURCE,
+    };
+  }
+  return null;
+};
+
+const tradeCompositionChart = (sheets, type) => {
+  const rows = sheets?.WTO_pie || [];
+  const separator = rows.findIndex((r) => r.Imports && String(r.Imports).trim() === 'Exports');
+  let section = rows;
+  if (separator !== -1) {
+    section = type === 'import' ? rows.slice(0, separator) : rows.slice(separator + 1);
+  }
+  const slices = section
+    .filter((r) => r.Imports && typeof r.__EMPTY === 'number')
+    .map((r) => [r.Imports, round1(r.__EMPTY)]);
+  if (!slices.length) return null;
+  return {
+    title:
+      type === 'import'
+        ? 'Import composition for {{country}}'
+        : 'Export composition for {{country}}',
+    subtitle: 'By material group (million USD)',
+    chartType: 'donut',
+    data: toTsv(
+      ['Material group', type === 'import' ? 'Import composition' : 'Export composition'],
+      slices
+    ),
+    unit: 'M$',
+    decimals: 3,
+    colors: '#1B3A5C, #4DB8A4, #5C8099',
+    legendPosition: 'bottom',
+    titleStyle: 'heavy',
+    titleWrap: 'always',
+    height: 440,
+    mobileHeight: 500,
+    ...WTO_SOURCE,
+  };
+};
+
+const consumptionChart = (sheets) => {
+  const row = (sheets?.['UNCTAD$value'] || []).find(
+    (r) => r.Indicator && r.Indicator.toLowerCase().includes('apparent plastic consumption')
+  );
+  if (!row) return null;
+  const years = Object.keys(row)
+    .filter((k) => k !== 'Indicator' && !isNaN(k))
+    .sort();
+  return {
+    title: 'Apparent plastic consumption (imports-exports) for {{country}}',
+    chartType: 'bar',
+    data: toTsv(['Year', 'Apparent consumption'], years.map((y) => [y, row[y]])),
+    yAxisLabel: 'million USD',
+    unit: 'million USD',
+    decimals: 1,
+    thousandsSeparator: false,
+    colors: '#4DB8A4',
+    legendPosition: 'bottom',
+    titleStyle: 'bold',
+    height: 400,
+    ...UNCTAD_SOURCE,
+  };
+};
+
+const productionChart = (s) =>
+  s.chartData?.length
+    ? {
+        title: s.chartTitle,
+        chartType: 'pie',
+        data: toTsv(['Product', 'Value'], s.chartData.map((d) => [d.name, d.value])),
+        decimals: 0,
+        legendPosition: 'bottom',
+        titleStyle: 'bold',
+        titleWrap: 'never',
+        titlePosition: 'bottom',
+        height: 700,
+        sourceLabel: s.chartSource,
+        sourceUrl: s.chartSourceUrl,
+      }
+    : null;
+
+const customChart = (chart, width = 'full') =>
+  chart && { __component: 'cd-blocks.custom-chart', width, chart };
 
 // Same split as the dashboard's Environment section: at the second <h4>, else halfway
 const splitEnvironmentContent = (html) => {
@@ -84,15 +252,16 @@ const SECTIONS = {
   production: {
     api: 'cd-production',
     blocks: (s) => {
-      if (s.content && s.chartData) {
-        return [textWithChart(s.content, 'ProductionChart', 'textBesideChart')];
+      const definition = productionChart(s);
+      if (s.content && definition) {
+        return [textWithChart(s.content, definition, 'textBesideChart')];
       }
-      return [s.content && textBlock(s.content), s.chartData && chart('ProductionChart')];
+      return [s.content && textBlock(s.content), customChart(definition)];
     },
   },
   trade: {
     api: 'cd-trade',
-    blocks: (s) => [
+    blocks: (s, countryCode, sheets) => [
       s.keyTrends && keyTrends('Key Trade Trends', s.keyTrends),
       { __component: 'cd-blocks.generic-trade-text', showTrends: !s.summary },
       s.summary && textBlock(s.summary),
@@ -101,20 +270,21 @@ const SECTIONS = {
       chart('ImportExportPieCharts'),
       heading('Top Trading Partners'),
       s.tradingPartners
-        ? textWithChart(s.tradingPartners, 'TradingPartnersChart', 'narrowTextWideChart')
-        : chart('TradingPartnersChart'),
+        ? textWithChart(s.tradingPartners, tradingPartnersChart(sheets), 'narrowTextWideChart')
+        : customChart(tradingPartnersChart(sheets)),
       s.productCategories && heading('Top Product Categories'),
       s.productCategories && textBlock(s.productCategories, 'large'),
-      chart('TradeCompositionCharts'),
-      chart('TopImportsTable'),
-      chart('TopExportsTable'),
+      customChart(tradeCompositionChart(sheets, 'import'), 'half'),
+      customChart(tradeCompositionChart(sheets, 'export'), 'half'),
+      productsTable(sheets, 'import'),
+      productsTable(sheets, 'export'),
     ],
   },
   consumption: {
     api: 'cd-consumption',
-    blocks: (s, countryCode) => [
+    blocks: (s, countryCode, sheets) => [
       s.content && textBlock(s.content),
-      countryCode !== 'JPN' && chart('ConsumptionChart'),
+      countryCode !== 'JPN' && customChart(consumptionChart(sheets)),
     ],
   },
   wasteManagement: {
@@ -224,7 +394,7 @@ const main = async () => {
   let failures = 0;
   for (const file of files) {
     const countryCode = path.basename(file, '.json');
-    const { text = {} } = JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
+    const { text = {}, sheets } = JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
 
     for (const [key, { api, blocks }] of Object.entries(SECTIONS)) {
       if (!hasContent(text[key])) {
@@ -237,7 +407,7 @@ const main = async () => {
       }
       try {
         const result = await upsert(api, countryCode, {
-          blocks: blocks(text[key], countryCode).filter(Boolean),
+          blocks: blocks(text[key], countryCode, sheets).filter(Boolean),
         });
         console.log(`${countryCode} ${api}: ${result}`);
       } catch (err) {

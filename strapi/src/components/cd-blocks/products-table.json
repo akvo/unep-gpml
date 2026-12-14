@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_cd_blocks_products_tables",
+  "info": {
+    "displayName": "Products table",
+    "description": "Table of top product categories ({{country}} is replaced in the title)",
+    "icon": "grid"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "rows": {
+      "type": "component",
+      "repeatable": true,
+      "component": "country-dashboard.table-row"
+    },
+    "sourceLabel": {
+      "type": "string",
+      "default": "WTO 2023"
+    },
+    "sourceUrl": {
+      "type": "string",
+      "default": "https://www.wto.org/"
+    }
+  }
+}
