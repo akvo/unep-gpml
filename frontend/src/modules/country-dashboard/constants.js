@@ -98,8 +98,13 @@ export const MOBILE_BREAKPOINT = 768
 // Column split marker used in Handlebars templates
 export const COLUMN_SPLIT_MARKER = '<!--NEW_COLUMN-->'
 
+// Sections hidden from the sidebar and the page. Consumption is hidden until
+// validated production data is available: imports minus exports alone is
+// net trade, not consumption. Remove a key here to show the section again.
+export const HIDDEN_SECTIONS = new Set(['consumption'])
+
 // Section registry – drives TOC sidebar + section rendering for Excel countries
-export const SECTION_REGISTRY = [
+const ALL_SECTIONS = [
   { key: 'production', title: 'Production', textKey: 'production' },
   { key: 'trade', title: 'Trade', textKey: 'trade' },
   { key: 'consumption', title: 'Consumption', textKey: 'consumption' },
@@ -119,6 +124,10 @@ export const SECTION_REGISTRY = [
     textKey: 'lifeCycleInsights',
   },
 ]
+
+export const SECTION_REGISTRY = ALL_SECTIONS.filter(
+  (s) => !HIDDEN_SECTIONS.has(s.key)
+)
 
 // Section keys that map to Strapi categories (used for non-Excel countries)
 export const STRAPI_SECTION_KEYS = new Set([
@@ -150,7 +159,7 @@ export const EXCEL_CATEGORY_IDS = {
   LIFE_CYCLE_INSIGHTS: 'life-cycle-insights',
 }
 
-export const EXCEL_CATEGORIES = [
+const ALL_EXCEL_CATEGORIES = [
   {
     id: EXCEL_CATEGORY_IDS.PRODUCTION,
     attributes: {
@@ -200,3 +209,7 @@ export const EXCEL_CATEGORIES = [
     },
   },
 ]
+
+export const EXCEL_CATEGORIES = ALL_EXCEL_CATEGORIES.filter(
+  (c) => !HIDDEN_SECTIONS.has(c.id)
+)
