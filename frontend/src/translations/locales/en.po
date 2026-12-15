@@ -53,7 +53,7 @@ msgstr "{value} Initiatives"
 
 #: src/modules/country-dashboard/DashboardLanding.jsx:146
 msgid "* You are currently viewing the beta version of the Country Dashboard, and we welcome your feedback on its usability and content. We particularly welcome suggestions for updated and improved data sources for your country. To request a data update, please use the \"Submit Data Update\" button within your Country Dashboard section."
-msgstr "* You are currently viewing the beta version of the Country Dashboard, and we welcome your feedback on its usability and content. We particularly welcome suggestions for updated and improved data sources for your country. To request a data update, please use the \"Submit Data Update\" button within your Country Dashboard section."
+msgstr "* Country dashboard consolidates publicly available data from peer-reviewed scientific studies, industry reports and global monitoring and data collection initiatives by international organizations into one accessible platform, aiming to support evidence-based policymaking and action planning. The data is not endorsed by national government"
 
 #: src/pages/partnership/index.jsx:343
 msgid "<0>Be approved</0>and certified by the GPML as a member of the partnership."
@@ -481,6 +481,10 @@ msgstr "Back to Channel"
 msgid "Back to connect options"
 msgstr "Back to connect options"
 
+#: src/pages/highlights/index.jsx:45
+msgid "Back to Home"
+msgstr "Back to Home"
+
 #: src/modules/project-detail/project-detail.jsx:211
 msgid "Background"
 msgstr ""
@@ -493,6 +497,14 @@ msgstr "Ban(s)"
 #: src/modules/flexible-forms/form-schema.js:2136
 msgid "Banner"
 msgstr "Banner"
+
+#: src/pages/workspace/[slug]/layout.js:51
+msgid "Baselining and Monitoring"
+msgstr "Baselining and Monitoring"
+
+#: src/pages/workspace/[slug]/4-national-source/index.js:73
+msgid "Baselining and Monitoring Report"
+msgstr "Baselining and Monitoring Report"
 
 #: src/modules/flexible-forms/common.js:348
 #: src/modules/stakeholder-detail/view.jsx:475
@@ -1028,6 +1040,7 @@ msgid "Data Hub"
 msgstr "Data Hub"
 
 #: src/pages/workspace/[slug]/4-national-source/data-mapping.js:13
+#: src/pages/workspace/[slug]/layout.js:60
 msgid "Data Mapping"
 msgstr ""
 
@@ -1538,6 +1551,10 @@ msgstr "Experts"
 #: src/modules/country-dashboard/DashboardLanding.jsx:89
 msgid "Explore"
 msgstr "Explore"
+
+#: src/pages/landing/ExploreByTopic.jsx:47
+msgid "Explore by Topic"
+msgstr "Explore by Topic"
 
 #: src/pages/landing/index.jsx:487
 msgid "Explore the community"
@@ -2351,6 +2368,10 @@ msgid "Join the discussion..."
 msgstr "Join the discussion..."
 
 #: src/store.js:86
+msgid "Join the GPML"
+msgstr "Join the GPML"
+
+#: src/store.js:86
 msgid "Join the Partnership"
 msgstr "Join the Partnership"
 
@@ -2423,6 +2444,10 @@ msgstr "Last name"
 #: src/pages/partnership/index.jsx:1340
 msgid "Last Name"
 msgstr "Last Name"
+
+#: src/pages/highlights/index.jsx:51
+msgid "Latest news and updates from the Global Plastics Hub"
+msgstr "Latest news and updates from the Global Plastics Hub"
 
 #: src/pages/landing/index.jsx:527
 msgid "Latest news:"
@@ -2978,6 +3003,10 @@ msgstr "No data to display"
 #: src/components/event-calendar/view.jsx:187
 msgid "No event on"
 msgstr "No event on"
+
+#: src/pages/highlights/index.jsx:63
+msgid "No highlights available at this time."
+msgstr "No highlights available at this time."
 
 #: src/modules/map/map-chart.jsx:309
 #: src/modules/map/map-chart.jsx:899
@@ -3877,6 +3906,10 @@ msgstr ""
 msgid "See all"
 msgstr "See all"
 
+#: src/pages/landing/index.jsx:545
+msgid "See All"
+msgstr "See All"
+
 #: src/modules/country-dashboard/partials/EconomicInstrumentsComponent.jsx:121
 #: src/modules/country-dashboard/partials/PoliciesAndRegulationsComponent.jsx:42
 #: src/modules/country-dashboard/ProhibitivePolicies.jsx:37
@@ -4031,6 +4064,13 @@ msgstr "Stakeholder Consultation"
 #: src/pages/workspace/[slug]/layout.js:31
 msgid "Stakeholder Consultations"
 msgstr "Stakeholder Consultations"
+
+#: src/pages/workspace/[slug]/2-stakeholder-consultation/case-studies.js:33
+#: src/pages/workspace/[slug]/2-stakeholder-consultation/index.js:31
+#: src/pages/workspace/[slug]/2-stakeholder-consultation/initiatives.js:139
+#: src/pages/workspace/[slug]/layout.js:32
+msgid "Stakeholder Engagement"
+msgstr "Stakeholder Engagement"
 
 #: src/modules/flexible-forms/form-schema.js:462
 msgid "Stakeholder engagement"
@@ -4327,6 +4367,10 @@ msgstr "The Digital Platform"
 msgid "The Global Partnership on Plastic Pollution and Marine Litter Digital Platform"
 msgstr "The Global Partnership on Plastic Pollution and Marine Litter Digital Platform"
 
+#: src/store.js:91
+msgid "The GPML CoP"
+msgstr "The GPML CoP"
+
 #: src/pages/landing/index.jsx:200
 msgid "The GPML digital platform allows NGOs and civil society to connect with likeminded organizations, discover financing resources and funding opportunities, and showcase their work in the fight against plastic pollution and marine litter."
 msgstr "The Global Plastics Hub allows NGOs and civil society to connect with likeminded organizations, discover financing resources and funding opportunities, and showcase their work in the fight against plastic pollution and marine litter."
@@ -4473,6 +4517,10 @@ msgstr "tonnes"
 #: src/store.js:743
 msgid "Tools & Toolkits"
 msgstr "Tools & Toolkits"
+
+#: src/pages/topics/[slug].jsx:50
+msgid "Topic not found."
+msgstr "Topic not found."
 
 #: src/modules/flexible-forms/form-schema.js:1998
 msgid "Topics"

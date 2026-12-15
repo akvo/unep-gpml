@@ -29,6 +29,7 @@ export const useStepsDict = () => {
     Intro: t`Intro`,
     'Setup your team': i18n._(t`Setup your team`),
     'Stakeholder Consultations': i18n._(t`Stakeholder Consultations`),
+    'Stakeholder Engagement': i18n._(t`Stakeholder Engagement`),
     'Stakeholder Map': i18n._(t`Stakeholder Map`),
     'Case Studies': i18n._(t`Case Studies`),
     Initiatives: i18n._(t`Initiatives`),
@@ -47,6 +48,7 @@ export const useStepsDict = () => {
     'Calculation of Indicators': i18n._(t`Calculation of Indicators`),
     'Available Information': i18n._(t`Available Information`),
     'National Source Inventory': i18n._(t`National Source Inventory`),
+    'Baselining and Monitoring': i18n._(t`Baselining and Monitoring`),
     'National Action Plan': i18n._(t`National Action Plan`),
     Upload: i18n._(t`Upload`),
     'Plastics in Economy': i18n._(t`Plastics in Economy`),
@@ -55,6 +57,7 @@ export const useStepsDict = () => {
     'National Source Inventory Data Mapping': i18n._(
       t`National Source Inventory Data Mapping`
     ),
+    'Data Mapping': i18n._(t`Data Mapping`),
     'Final Review': i18n._(t`Final Review`),
     'National Plastic Strategy': i18n._(t`National Plastic Strategy`),
     'Upstream Measures': i18n._(t`Upstream Measures`),

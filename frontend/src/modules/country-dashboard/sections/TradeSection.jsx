@@ -52,7 +52,9 @@ const TradeSection = React.forwardRef(
       return (
         <div ref={ref} data-section="trade" className={styles.dashboardSection}>
           <div className={styles.sectionTitleRow}>
-            <h2 className={styles.sectionTitle}>Trade</h2>
+            <h2 className={styles.sectionTitle}>
+              {tradeCategoryName || 'Trade'}
+            </h2>
             {headerExtra}
           </div>
           <SectionBlocks
