@@ -19,11 +19,14 @@ const parseInlineStyle = (styleStr) => {
   return style
 }
 
-const SectionText = ({ template, placeholders = {} }) => {
+// `plain` renders the HTML as-is: no paragraph breaks from blank lines and no
+// wrapper (used by the Environment text columns)
+const SectionText = ({ template, placeholders = {}, plain = false }) => {
   if (!template) return null
 
   const compiled = Handlebars.compile(template, { noEscape: true })
-  const html = compiled(placeholders).replace(/\n\n/g, '<p></p>')
+  const compiledHtml = compiled(placeholders)
+  const html = plain ? compiledHtml : compiledHtml.replace(/\n\n/g, '<p></p>')
 
   const parseOptions = {
     replace: (node) => {
@@ -62,6 +65,8 @@ const SectionText = ({ template, placeholders = {} }) => {
       return undefined
     },
   }
+
+  if (plain) return <>{parse(html, parseOptions)}</>
 
   return (
     <>

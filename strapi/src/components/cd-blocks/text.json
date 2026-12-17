@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_cd_blocks_texts",
+  "info": {
+    "displayName": "Text",
+    "description": "Rich text paragraph(s)",
+    "icon": "align-left"
+  },
+  "options": {},
+  "attributes": {
+    "content": {
+      "type": "richtext",
+      "required": true
+    },
+    "spacingBelow": {
+      "type": "enumeration",
+      "enum": [
+        "none",
+        "large"
+      ],
+      "default": "none"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "collectionType",
+  "collectionName": "cd_lifecycles",
+  "info": {
+    "singularName": "cd-lifecycle",
+    "pluralName": "cd-lifecycles",
+    "displayName": "CD_Lifecycle",
+    "description": "Country Dashboard: Life Cycle Insights section text"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "countryCode": {
+      "type": "string",
+      "required": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "blocks": {
+      "type": "dynamiczone",
+      "components": [
+        "cd-blocks.text",
+        "cd-blocks.heading",
+        "cd-blocks.key-trends",
+        "cd-blocks.chart",
+        "cd-blocks.custom-chart",
+        "cd-blocks.text-with-chart",
+        "cd-blocks.two-columns",
+        "cd-blocks.products-table",
+        "cd-blocks.insight-cards"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    }
+  }
+}

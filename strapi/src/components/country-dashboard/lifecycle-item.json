@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_country_dashboard_lifecycle_items",
+  "info": {
+    "displayName": "LifecycleItem",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "text": {
+      "type": "richtext"
+    },
+    "policyOpportunities": {
+      "type": "component",
+      "repeatable": true,
+      "component": "country-dashboard.list-item"
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { Row, Col } from 'antd'
 import dynamic from 'next/dynamic'
 import SectionText from './SectionText'
 import ChartCard from '../ChartCard'
+import SectionBlocks from '../SectionBlocks'
 import styles from '../CountryOverview.module.scss'
 
 const PlasticConsumptionChart = dynamic(
@@ -11,7 +12,38 @@ const PlasticConsumptionChart = dynamic(
 )
 
 const ConsumptionSection = React.forwardRef(
-  ({ textContent, countryData, countryName, countryCode }, ref) => {
+  (
+    {
+      textContent,
+      countryData,
+      countryName,
+      countryCode,
+      layers,
+      layerLoading,
+    },
+    ref
+  ) => {
+    if (textContent?.consumption?.blocks) {
+      return (
+        <div
+          ref={ref}
+          data-section="consumption"
+          className={styles.dashboardSection}
+        >
+          <h2 className={styles.sectionTitle}>Consumption</h2>
+          <SectionBlocks
+            blocks={textContent.consumption.blocks}
+            context={{
+              countryName,
+              countryData,
+              layers,
+              layerLoading,
+            }}
+          />
+        </div>
+      )
+    }
+
     if (!textContent?.consumption) return null
 
     return (

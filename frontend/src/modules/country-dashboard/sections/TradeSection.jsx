@@ -5,6 +5,7 @@ import { useRouter } from 'next/router'
 import SectionText from './SectionText'
 import KeyTrends from './KeyTrends'
 import ChartCard from '../ChartCard'
+import SectionBlocks from '../SectionBlocks'
 import styles from '../CountryOverview.module.scss'
 
 const PlasticImportExportChart = dynamic(
@@ -46,12 +47,38 @@ const TradeSection = React.forwardRef(
     ref
   ) => {
     const router = useRouter()
+
+    if (textContent?.trade?.blocks) {
+      return (
+        <div ref={ref} data-section="trade" className={styles.dashboardSection}>
+          <div className={styles.sectionTitleRow}>
+            <h2 className={styles.sectionTitle}>
+              {tradeCategoryName || 'Trade'}
+            </h2>
+            {headerExtra}
+          </div>
+          <SectionBlocks
+            blocks={textContent.trade.blocks}
+            context={{
+              countryName,
+              countryData,
+              layers,
+              layerLoading,
+              strapiTradeContent,
+            }}
+          />
+        </div>
+      )
+    }
+
     if (!textContent?.trade && !strapiTradeContent) return null
 
     return (
       <div ref={ref} data-section="trade" className={styles.dashboardSection}>
         <div className={styles.sectionTitleRow}>
-          <h2 className={styles.sectionTitle}>{tradeCategoryName || 'Trade'}</h2>
+          <h2 className={styles.sectionTitle}>
+            {tradeCategoryName || 'Trade'}
+          </h2>
           {headerExtra}
         </div>
 

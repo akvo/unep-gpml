@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_cd_blocks_generic_trade_texts",
+  "info": {
+    "displayName": "Generic trade text",
+    "description": "Trade text from the Plastic Trade category template, with values calculated per country",
+    "icon": "magic"
+  },
+  "options": {},
+  "attributes": {
+    "showTrends": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

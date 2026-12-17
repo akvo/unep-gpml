@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_cd_blocks_charts",
+  "info": {
+    "displayName": "Chart",
+    "description": "A preset chart whose data comes from the map layers",
+    "icon": "chartPie"
+  },
+  "options": {},
+  "attributes": {
+    "chart": {
+      "type": "enumeration",
+      "enum": [
+        "ImportExportValueChart",
+        "ImportExportTonnesChart",
+        "ImportExportPieCharts",
+        "WasteCharts"
+      ],
+      "required": true
+    }
+  }
+}

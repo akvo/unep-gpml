@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_cd_blocks_insight_cardss",
+  "info": {
+    "displayName": "Insight cards",
+    "description": "Grid of headed insights (Life Cycle Insights)",
+    "icon": "apps"
+  },
+  "options": {},
+  "attributes": {
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "country-dashboard.lifecycle-item"
+    }
+  }
+}

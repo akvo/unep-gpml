@@ -6,6 +6,7 @@ import KeyTrends from './KeyTrends'
 import ChartCard from '../ChartCard'
 import WFDStudies from './WFDStudies'
 import useRegions from '../../../hooks/useRegions'
+import SectionBlocks from '../SectionBlocks'
 import styles from '../CountryOverview.module.scss'
 
 const MSWGenerationChart = dynamic(() => import('../charts/MSWGeneration'), {
@@ -19,18 +20,42 @@ const PlasticCompositionChart = dynamic(
 const WasteManagementSection = React.forwardRef(
   (
     {
-  textContent,
-  countryData,
-  countryName,
-  countryCode,
-  layers,
-  layerLoading,
-  strapiWasteContent,
-  wasteCategoryName,
-},
+      textContent,
+      countryData,
+      countryName,
+      countryCode,
+      layers,
+      layerLoading,
+      strapiWasteContent,
+      wasteCategoryName,
+    },
     ref
   ) => {
     const { countriesWithRegions, loading: regionLoading } = useRegions()
+
+    if (textContent?.wasteManagement?.blocks) {
+      return (
+        <div
+          ref={ref}
+          data-section="waste-management"
+          className={styles.dashboardSection}
+        >
+          <h2 className={styles.sectionTitle}>
+            {wasteCategoryName || 'Waste Management'}
+          </h2>
+          <SectionBlocks
+            blocks={textContent.wasteManagement.blocks}
+            context={{
+              countryName,
+              countryData,
+              layers,
+              layerLoading,
+            }}
+          />
+          <WFDStudies countryCode={countryCode} />
+        </div>
+      )
+    }
 
     if (!textContent?.wasteManagement && !strapiWasteContent) return null
 
@@ -40,7 +65,9 @@ const WasteManagementSection = React.forwardRef(
         data-section="waste-management"
         className={styles.dashboardSection}
       >
-       <h2 className={styles.sectionTitle}>{wasteCategoryName || 'Waste Management'}</h2>
+        <h2 className={styles.sectionTitle}>
+          {wasteCategoryName || 'Waste Management'}
+        </h2>
 
         {textContent?.wasteManagement?.keyTrends && (
           <KeyTrends

@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_cd_blocks_text_with_charts",
+  "info": {
+    "displayName": "Text with chart",
+    "description": "Text next to a chart: set a custom chart, or pick a preset",
+    "icon": "layout"
+  },
+  "options": {},
+  "attributes": {
+    "content": {
+      "type": "richtext"
+    },
+    "customChart": {
+      "type": "component",
+      "repeatable": false,
+      "component": "country-dashboard.chart-definition"
+    },
+    "chart": {
+      "type": "enumeration",
+      "enum": [
+        "ImportExportValueChart",
+        "ImportExportTonnesChart",
+        "ImportExportPieCharts",
+        "WasteCharts"
+      ]
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": [
+        "textBesideChart",
+        "narrowTextWideChart"
+      ],
+      "default": "textBesideChart"
+    }
+  }
+}

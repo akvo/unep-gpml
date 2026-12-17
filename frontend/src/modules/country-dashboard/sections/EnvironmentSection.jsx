@@ -6,6 +6,7 @@ import parse, { domToReact } from 'html-react-parser'
 import { Tooltip } from 'antd'
 import KeyTrends from './KeyTrends'
 import ChartCard from '../ChartCard'
+import SectionBlocks from '../SectionBlocks'
 import styles from '../CountryOverview.module.scss'
 
 const PlasticOceanBeachChart = dynamic(
@@ -54,6 +55,29 @@ const EnvironmentSection = React.forwardRef(
     },
     ref
   ) => {
+    if (textContent?.environment?.blocks) {
+      return (
+        <div
+          ref={ref}
+          data-section="environment"
+          className={styles.dashboardSection}
+        >
+          <h2 className={styles.sectionTitle}>
+            {envCategoryName || 'Plastics in the Environment'}
+          </h2>
+          <SectionBlocks
+            blocks={textContent.environment.blocks}
+            context={{
+              countryName,
+              countryData,
+              layers,
+              layerLoading,
+            }}
+          />
+        </div>
+      )
+    }
+
     if (!textContent?.environment && !strapiEnvironmentContent) return null
 
     const parseOptions = {

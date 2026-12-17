@@ -677,6 +677,38 @@ export interface PluginUsersPermissionsUser extends Schema.CollectionType {
   };
 }
 
+export interface ApiAboutAbout extends Schema.SingleType {
+  collectionName: 'abouts';
+  info: {
+    singularName: 'about';
+    pluralName: 'abouts';
+    displayName: 'About';
+    description: '';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    title: Attribute.String;
+    content: Attribute.RichText;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::about.about',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::about.about',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+  };
+}
+
 export interface ApiCategoryCategory extends Schema.CollectionType {
   collectionName: 'categories';
   info: {
@@ -757,6 +789,574 @@ export interface ApiCategoryCategory extends Schema.CollectionType {
       'api::category.category'
     >;
     locale: Attribute.String;
+  };
+}
+
+export interface ApiCdConsumptionCdConsumption extends Schema.CollectionType {
+  collectionName: 'cd_consumptions';
+  info: {
+    singularName: 'cd-consumption';
+    pluralName: 'cd-consumptions';
+    displayName: 'CD_Consumption';
+    description: 'Country Dashboard: Consumption section text';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  pluginOptions: {
+    i18n: {
+      localized: true;
+    };
+  };
+  attributes: {
+    countryCode: Attribute.String &
+      Attribute.Required &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.custom-chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.products-table',
+        'cd-blocks.insight-cards'
+      ]
+    > &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cd-consumption.cd-consumption',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cd-consumption.cd-consumption',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    localizations: Attribute.Relation<
+      'api::cd-consumption.cd-consumption',
+      'oneToMany',
+      'api::cd-consumption.cd-consumption'
+    >;
+    locale: Attribute.String;
+  };
+}
+
+export interface ApiCdEnvironmentCdEnvironment extends Schema.CollectionType {
+  collectionName: 'cd_environments';
+  info: {
+    singularName: 'cd-environment';
+    pluralName: 'cd-environments';
+    displayName: 'CD_Environment';
+    description: 'Country Dashboard: Environment section text';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  pluginOptions: {
+    i18n: {
+      localized: true;
+    };
+  };
+  attributes: {
+    countryCode: Attribute.String &
+      Attribute.Required &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.custom-chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.products-table',
+        'cd-blocks.insight-cards'
+      ]
+    > &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    placeholders: Attribute.JSON &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cd-environment.cd-environment',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cd-environment.cd-environment',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    localizations: Attribute.Relation<
+      'api::cd-environment.cd-environment',
+      'oneToMany',
+      'api::cd-environment.cd-environment'
+    >;
+    locale: Attribute.String;
+  };
+}
+
+export interface ApiCdLifecycleCdLifecycle extends Schema.CollectionType {
+  collectionName: 'cd_lifecycles';
+  info: {
+    singularName: 'cd-lifecycle';
+    pluralName: 'cd-lifecycles';
+    displayName: 'CD_Lifecycle';
+    description: 'Country Dashboard: Life Cycle Insights section text';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  pluginOptions: {
+    i18n: {
+      localized: true;
+    };
+  };
+  attributes: {
+    countryCode: Attribute.String &
+      Attribute.Required &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.custom-chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.products-table',
+        'cd-blocks.insight-cards'
+      ]
+    > &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cd-lifecycle.cd-lifecycle',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cd-lifecycle.cd-lifecycle',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    localizations: Attribute.Relation<
+      'api::cd-lifecycle.cd-lifecycle',
+      'oneToMany',
+      'api::cd-lifecycle.cd-lifecycle'
+    >;
+    locale: Attribute.String;
+  };
+}
+
+export interface ApiCdProductionCdProduction extends Schema.CollectionType {
+  collectionName: 'cd_productions';
+  info: {
+    singularName: 'cd-production';
+    pluralName: 'cd-productions';
+    displayName: 'CD_Production';
+    description: 'Country Dashboard: Production section text';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  pluginOptions: {
+    i18n: {
+      localized: true;
+    };
+  };
+  attributes: {
+    countryCode: Attribute.String &
+      Attribute.Required &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.custom-chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.products-table',
+        'cd-blocks.insight-cards'
+      ]
+    > &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cd-production.cd-production',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cd-production.cd-production',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    localizations: Attribute.Relation<
+      'api::cd-production.cd-production',
+      'oneToMany',
+      'api::cd-production.cd-production'
+    >;
+    locale: Attribute.String;
+  };
+}
+
+export interface ApiCdTradeCdTrade extends Schema.CollectionType {
+  collectionName: 'cd_trades';
+  info: {
+    singularName: 'cd-trade';
+    pluralName: 'cd-trades';
+    displayName: 'CD_Trade';
+    description: 'Country Dashboard: Trade section text';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  pluginOptions: {
+    i18n: {
+      localized: true;
+    };
+  };
+  attributes: {
+    countryCode: Attribute.String &
+      Attribute.Required &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.custom-chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.products-table',
+        'cd-blocks.insight-cards',
+        'cd-blocks.generic-trade-text'
+      ]
+    > &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    placeholders: Attribute.JSON &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cd-trade.cd-trade',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cd-trade.cd-trade',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    localizations: Attribute.Relation<
+      'api::cd-trade.cd-trade',
+      'oneToMany',
+      'api::cd-trade.cd-trade'
+    >;
+    locale: Attribute.String;
+  };
+}
+
+export interface ApiCdWasteManagementCdWasteManagement
+  extends Schema.CollectionType {
+  collectionName: 'cd_waste_managements';
+  info: {
+    singularName: 'cd-waste-management';
+    pluralName: 'cd-waste-managements';
+    displayName: 'CD_Waste_Management';
+    description: 'Country Dashboard: Waste Management section text';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  pluginOptions: {
+    i18n: {
+      localized: true;
+    };
+  };
+  attributes: {
+    countryCode: Attribute.String &
+      Attribute.Required &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    blocks: Attribute.DynamicZone<
+      [
+        'cd-blocks.text',
+        'cd-blocks.heading',
+        'cd-blocks.key-trends',
+        'cd-blocks.chart',
+        'cd-blocks.custom-chart',
+        'cd-blocks.text-with-chart',
+        'cd-blocks.two-columns',
+        'cd-blocks.products-table',
+        'cd-blocks.insight-cards'
+      ]
+    > &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    placeholders: Attribute.JSON &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cd-waste-management.cd-waste-management',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cd-waste-management.cd-waste-management',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    localizations: Attribute.Relation<
+      'api::cd-waste-management.cd-waste-management',
+      'oneToMany',
+      'api::cd-waste-management.cd-waste-management'
+    >;
+    locale: Attribute.String;
+  };
+}
+
+export interface ApiCobseaCaseStudyCobseaCaseStudy
+  extends Schema.CollectionType {
+  collectionName: 'cobsea_case_studies';
+  info: {
+    singularName: 'cobsea-case-study';
+    pluralName: 'cobsea-case-studies';
+    displayName: 'Cobsea Case Study';
+    description: '';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    title: Attribute.String;
+    description: Attribute.Text;
+    image: Attribute.Media;
+    cobsea_case_study_tag: Attribute.Relation<
+      'api::cobsea-case-study.cobsea-case-study',
+      'oneToOne',
+      'api::cobsea-case-study-tag.cobsea-case-study-tag'
+    >;
+    url: Attribute.String;
+    pdf: Attribute.Media;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cobsea-case-study.cobsea-case-study',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cobsea-case-study.cobsea-case-study',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+  };
+}
+
+export interface ApiCobseaCaseStudyTagCobseaCaseStudyTag
+  extends Schema.CollectionType {
+  collectionName: 'cobsea_case_study_tags';
+  info: {
+    singularName: 'cobsea-case-study-tag';
+    pluralName: 'cobsea-case-study-tags';
+    displayName: 'Cobsea Case Study Tag';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    name: Attribute.String;
+    cobsea_case_study: Attribute.Relation<
+      'api::cobsea-case-study-tag.cobsea-case-study-tag',
+      'oneToOne',
+      'api::cobsea-case-study.cobsea-case-study'
+    >;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cobsea-case-study-tag.cobsea-case-study-tag',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cobsea-case-study-tag.cobsea-case-study-tag',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+  };
+}
+
+export interface ApiCobseaLatestNewsItemCobseaLatestNewsItem
+  extends Schema.CollectionType {
+  collectionName: 'cobsea_latest_news';
+  info: {
+    singularName: 'cobsea-latest-news-item';
+    pluralName: 'cobsea-latest-news';
+    displayName: 'Cobsea Latest News';
+    description: '';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    title: Attribute.String;
+    slug: Attribute.UID<
+      'api::cobsea-latest-news-item.cobsea-latest-news-item',
+      'title'
+    >;
+    cover: Attribute.Media;
+    content: Attribute.RichText;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cobsea-latest-news-item.cobsea-latest-news-item',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cobsea-latest-news-item.cobsea-latest-news-item',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+  };
+}
+
+export interface ApiCobseaResearchNetworkCobseaResearchNetwork
+  extends Schema.CollectionType {
+  collectionName: 'cobsea_research_networks';
+  info: {
+    singularName: 'cobsea-research-network';
+    pluralName: 'cobsea-research-networks';
+    displayName: 'Cobsea Research Network';
+    description: '';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    Country: Attribute.String;
+    Sub_National: Attribute.String;
+    Institution: Attribute.String;
+    Name: Attribute.String;
+    Contact: Attribute.String;
+    Area_of_expertise: Attribute.Text;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::cobsea-research-network.cobsea-research-network',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::cobsea-research-network.cobsea-research-network',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
   };
 }
 
@@ -1228,7 +1828,14 @@ export interface ApiPagePage extends Schema.CollectionType {
         };
       }>;
     section: Attribute.Enumeration<
-      ['about-platform', 'about-network', 'plastic-topics', 'plastic-basics']
+      [
+        'about-platform',
+        'about-network',
+        'plastic-topics',
+        'plastic-basics',
+        'knowledge-hub',
+        'data-hub'
+      ]
     > &
       Attribute.SetPluginOptions<{
         i18n: {
@@ -1373,6 +1980,67 @@ export interface ApiRegionRegion extends Schema.CollectionType {
   };
 }
 
+export interface ApiStepInstructionStepInstruction
+  extends Schema.CollectionType {
+  collectionName: 'step_instructions';
+  info: {
+    singularName: 'step-instruction';
+    pluralName: 'step-instructions';
+    displayName: 'Step Instructions';
+    description: '';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  pluginOptions: {
+    i18n: {
+      localized: true;
+    };
+  };
+  attributes: {
+    title: Attribute.String &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    step_slug: Attribute.String &
+      Attribute.Required &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    content: Attribute.RichText &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    createdAt: Attribute.DateTime;
+    updatedAt: Attribute.DateTime;
+    publishedAt: Attribute.DateTime;
+    createdBy: Attribute.Relation<
+      'api::step-instruction.step-instruction',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    updatedBy: Attribute.Relation<
+      'api::step-instruction.step-instruction',
+      'oneToOne',
+      'admin::user'
+    > &
+      Attribute.Private;
+    localizations: Attribute.Relation<
+      'api::step-instruction.step-instruction',
+      'oneToMany',
+      'api::step-instruction.step-instruction'
+    >;
+    locale: Attribute.String;
+  };
+}
+
 export interface ApiSubcategorySubcategory extends Schema.CollectionType {
   collectionName: 'subcategories';
   info: {
@@ -1460,7 +2128,18 @@ declare module '@strapi/types' {
       'plugin::users-permissions.permission': PluginUsersPermissionsPermission;
       'plugin::users-permissions.role': PluginUsersPermissionsRole;
       'plugin::users-permissions.user': PluginUsersPermissionsUser;
+      'api::about.about': ApiAboutAbout;
       'api::category.category': ApiCategoryCategory;
+      'api::cd-consumption.cd-consumption': ApiCdConsumptionCdConsumption;
+      'api::cd-environment.cd-environment': ApiCdEnvironmentCdEnvironment;
+      'api::cd-lifecycle.cd-lifecycle': ApiCdLifecycleCdLifecycle;
+      'api::cd-production.cd-production': ApiCdProductionCdProduction;
+      'api::cd-trade.cd-trade': ApiCdTradeCdTrade;
+      'api::cd-waste-management.cd-waste-management': ApiCdWasteManagementCdWasteManagement;
+      'api::cobsea-case-study.cobsea-case-study': ApiCobseaCaseStudyCobseaCaseStudy;
+      'api::cobsea-case-study-tag.cobsea-case-study-tag': ApiCobseaCaseStudyTagCobseaCaseStudyTag;
+      'api::cobsea-latest-news-item.cobsea-latest-news-item': ApiCobseaLatestNewsItemCobseaLatestNewsItem;
+      'api::cobsea-research-network.cobsea-research-network': ApiCobseaResearchNetworkCobseaResearchNetwork;
       'api::cop.cop': ApiCopCop;
       'api::country.country': ApiCountryCountry;
       'api::layer.layer': ApiLayerLayer;
@@ -1471,6 +2150,7 @@ declare module '@strapi/types' {
       'api::partner.partner': ApiPartnerPartner;
       'api::post.post': ApiPostPost;
       'api::region.region': ApiRegionRegion;
+      'api::step-instruction.step-instruction': ApiStepInstructionStepInstruction;
       'api::subcategory.subcategory': ApiSubcategorySubcategory;
     }
   }

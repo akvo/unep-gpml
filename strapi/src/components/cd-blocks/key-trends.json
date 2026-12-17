@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_cd_blocks_key_trendss",
+  "info": {
+    "displayName": "Key trends",
+    "description": "Highlighted list of key trends",
+    "icon": "bulletList"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "country-dashboard.list-item"
+    }
+  }
+}
