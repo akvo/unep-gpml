@@ -113,17 +113,19 @@ const fetchStrapiText = async (countryCode, locale) => {
   }, {})
 }
 
-// Strapi text replaces the JSON text; chart fields stay from the JSON file
+// A section found in Strapi replaces the JSON section, keeping the JSON chart
+// fields; sections missing from Strapi (e.g. not migrated yet) stay from JSON
 const mergeText = (jsonText = {}, strapiText) => {
-  const text = { ...strapiText }
-  Object.entries(jsonText).forEach(([key, section]) => {
-    if (!section || typeof section !== 'object') return
-    const chartFields = dropEmpty(
-      Object.fromEntries(JSON_ONLY_FIELDS.map((f) => [f, section[f]]))
-    )
-    if (Object.keys(chartFields).length) {
-      text[key] = { ...(text[key] || {}), ...chartFields }
-    }
+  const text = { ...jsonText }
+  Object.entries(strapiText).forEach(([key, section]) => {
+    const jsonSection = jsonText[key]
+    const chartFields =
+      jsonSection && typeof jsonSection === 'object'
+        ? dropEmpty(
+            Object.fromEntries(JSON_ONLY_FIELDS.map((f) => [f, jsonSection[f]]))
+          )
+        : {}
+    text[key] = { ...section, ...chartFields }
   })
   return text
 }
