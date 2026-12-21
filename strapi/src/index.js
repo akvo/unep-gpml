@@ -30,12 +30,30 @@ const grantPublicRead = async (strapi) => {
   }
 };
 
-// Edit views of the Country Dashboard components: the field shown as the title
+// Edit views of the Country Dashboard types and components: the field shown as the title
 // of a collapsed item, field order/width and editor-facing labels. Fields left
 // out of a layout are hidden from editors but keep their stored value (layout
 // options set by the migration). Applied on every start so all environments
 // show the same forms.
+const GENERIC_LABELS = {
+  title: ['Section title', 'Set on the GENERIC entry: the section title for every country'],
+  placeholdersTemplate: [
+    'Placeholders template',
+    'GENERIC entry only: the values calculated per country for the {{placeholders}} of the template',
+  ],
+};
+
 const EDIT_VIEWS = {
+  'api::cd-trade.cd-trade': { labels: GENERIC_LABELS },
+  'api::cd-waste-management.cd-waste-management': { labels: GENERIC_LABELS },
+  'api::cd-environment.cd-environment': { labels: GENERIC_LABELS },
+  // The Country Dashboard templates moved to the GENERIC CD_* entries
+  'api::category.category': {
+    labels: {
+      textTemplate: ['textTemplate (deprecated)', 'No longer used: edit the GENERIC entry of CD_Trade, CD_Waste_Management or CD_Environment'],
+      categoryCountryDashboardText: ['categoryCountryDashboardText (deprecated)', 'No longer used'],
+    },
+  },
   'cd-blocks.text': {
     layout: [[['content', 12]]],
   },
@@ -95,9 +113,15 @@ const EDIT_VIEWS = {
 };
 
 const configureEditViews = async (strapi) => {
-  const service = strapi.plugin('content-manager').service('components');
+  const contentManager = strapi.plugin('content-manager');
+  const components = contentManager.service('components');
+  const contentTypes = contentManager.service('content-types');
   for (const [uid, view] of Object.entries(EDIT_VIEWS)) {
-    const component = service.findComponent(uid);
+    // Content type uids are namespaced (api::...), component uids are not
+    const service = uid.includes('::') ? contentTypes : components;
+    const component = uid.includes('::')
+      ? contentTypes.findContentType(uid)
+      : components.findComponent(uid);
     if (!component) continue;
     const configuration = await service.findConfiguration(component);
     const metadatas = { ...configuration.metadatas };
