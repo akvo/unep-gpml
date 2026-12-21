@@ -2,7 +2,7 @@
   "collectionName": "components_country_dashboard_chart_definitions",
   "info": {
     "displayName": "ChartDefinition",
-    "description": "A chart built in Strapi. Data: paste from Excel (first row = series names, then one row per category)"
+    "description": "A chart built in Strapi: one row per bar, slice or year"
   },
   "options": {},
   "attributes": {
@@ -17,81 +17,28 @@
       "enum": [
         "bar",
         "stackedBar",
-        "line",
         "pie",
         "donut"
       ],
       "default": "bar",
       "required": true
     },
-    "data": {
-      "type": "text",
-      "required": true
+    "valueName": {
+      "type": "string"
+    },
+    "value2Name": {
+      "type": "string"
+    },
+    "rows": {
+      "type": "component",
+      "repeatable": true,
+      "component": "country-dashboard.chart-row"
     },
     "yAxisLabel": {
       "type": "string"
     },
     "unit": {
       "type": "string"
-    },
-    "decimals": {
-      "type": "integer",
-      "default": 1,
-      "min": 0,
-      "max": 6
-    },
-    "thousandsSeparator": {
-      "type": "boolean",
-      "default": true
-    },
-    "colors": {
-      "type": "string"
-    },
-    "legendPosition": {
-      "type": "enumeration",
-      "enum": [
-        "top",
-        "bottom",
-        "none"
-      ],
-      "default": "bottom"
-    },
-    "titleStyle": {
-      "type": "enumeration",
-      "enum": [
-        "bold",
-        "heavy",
-        "light"
-      ],
-      "default": "bold"
-    },
-    "titleWrap": {
-      "type": "enumeration",
-      "enum": [
-        "mobile",
-        "always",
-        "never"
-      ],
-      "default": "mobile"
-    },
-    "titlePosition": {
-      "type": "enumeration",
-      "enum": [
-        "top",
-        "bottom"
-      ],
-      "default": "top"
-    },
-    "height": {
-      "type": "integer",
-      "default": 440,
-      "min": 200,
-      "max": 1000
-    },
-    "mobileHeight": {
-      "type": "integer",
-      "min": 200,
-      "max": 1000
     },
     "sourceLabel": {
       "type": "string"

@@ -3,7 +3,7 @@ import ReactEcharts from 'echarts-for-react'
 import Handlebars from 'handlebars'
 import { Trans } from '@lingui/macro'
 import { splitIntoTwoLines } from '../utils'
-import { COLORS, SERIES_COLORS } from '../constants'
+import { COLORS } from '../constants'
 
 const PIE_COLORS = [
   '#005B96',
@@ -22,45 +22,69 @@ const PIE_COLORS = [
 
 const isMobile = () => typeof window !== 'undefined' && window.innerWidth < 768
 
-/**
- * Parses chart data pasted from a spreadsheet: the first row holds the series
- * names (its first cell is ignored), each next row a category and its values.
- * Cells are separated by tabs (Excel), semicolons or commas.
- */
-export const parseChartData = (text) => {
-  const lines = (text || '')
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-  if (lines.length < 2) return { series: [], categories: [], values: [] }
-
-  const delimiter = lines[0].includes('\t')
-    ? '\t'
-    : lines[0].includes(';')
-    ? ';'
-    : ','
-  const split = (line) => line.split(delimiter).map((cell) => cell.trim())
-  // Thousands separators are only possible when commas don't split cells
-  const toNumber = (cell) => {
-    const cleaned = delimiter === ',' ? cell : cell.replace(/,/g, '')
-    const number = parseFloat(cleaned.replace(/\s/g, ''))
-    return Number.isNaN(number) ? null : number
+// Rows edited in Strapi (country-dashboard.chart-row): `value` is the first
+// series, `value2` the second (stacked bars)
+export const toChartData = (chart) => {
+  const rows = chart.rows || []
+  const hasValue2 = rows.some((row) => row.value2 != null)
+  const series = [chart.valueName || '']
+  if (chart.chartType === 'stackedBar' && hasValue2) {
+    series.push(chart.value2Name || '')
   }
-
-  const series = split(lines[0]).slice(1)
-  const rows = lines.slice(1).map(split)
+  const toNumber = (value) =>
+    value == null || value === '' || Number.isNaN(Number(value))
+      ? null
+      : Number(value)
   return {
     series,
-    categories: rows.map((row) => row[0]),
-    values: series.map((_, i) => rows.map((row) => toNumber(row[i + 1] ?? ''))),
+    categories: rows.map((row) => row.label),
+    values: series.map((_, i) =>
+      rows.map((row) => toNumber(i === 0 ? row.value : row.value2))
+    ),
   }
 }
 
-const parseColors = (colors) =>
-  (colors || '')
-    .split(',')
-    .map((c) => c.trim())
-    .filter(Boolean)
+// Look of each chart type: the dashboard's original charts of that type
+const PRESETS = {
+  bar: {
+    decimals: 1,
+    thousandsSeparator: false,
+    colors: ['#4DB8A4'],
+    legendPosition: 'bottom',
+    titleStyle: 'bold',
+    titleWrap: 'mobile',
+    titlePosition: 'top',
+    height: 400,
+  },
+  stackedBar: {
+    decimals: 3,
+    colors: ['#5BA8A0', '#384E85'],
+    legendPosition: 'top',
+    titleStyle: 'light',
+    titleWrap: 'never',
+    titlePosition: 'top',
+    height: 460,
+  },
+  donut: {
+    decimals: 3,
+    colors: ['#1B3A5C', '#4DB8A4', '#5C8099'],
+    legendPosition: 'bottom',
+    titleStyle: 'heavy',
+    titleWrap: 'always',
+    titlePosition: 'top',
+    height: 440,
+    mobileHeight: 500,
+  },
+  pie: {
+    decimals: 0,
+    colors: PIE_COLORS,
+    legendPosition: 'bottom',
+    titleStyle: 'bold',
+    titleWrap: 'never',
+    titlePosition: 'bottom',
+    height: 700,
+  },
+}
 
 const formatNumber = (value, { decimals, thousandsSeparator }) => {
   if (value == null) return '-'
@@ -160,11 +184,11 @@ const buildAxisOption = (chart, data, colors) => {
     },
     series: data.series.map((name, i) => ({
       name,
-      type: chartType === 'line' ? 'line' : 'bar',
+      type: 'bar',
       ...(stacked ? { stack: 'total' } : {}),
       data: data.values[i],
       itemStyle: { color: colors[i % colors.length] },
-      ...(chartType === 'line' ? {} : { barMaxWidth: stacked ? 60 : 40 }),
+      barMaxWidth: stacked ? 60 : 40,
     })),
   }
 }
@@ -270,9 +294,10 @@ const buildPieOption = (chart, data, colors) => ({
  * in the title and subtitle is replaced with the country name.
  */
 const CustomChart = ({ chart, countryName }) => {
-  if (!chart?.data) return null
-  const data = parseChartData(chart.data)
-  if (!data.series.length || !data.categories.length) return null
+  const preset = PRESETS[chart?.chartType]
+  if (!preset) return null
+  const data = toChartData(chart)
+  if (!data.categories.length) return null
 
   const fill = (text) =>
     text
@@ -281,28 +306,18 @@ const CustomChart = ({ chart, countryName }) => {
         })
       : text
   const settings = {
+    ...preset,
     ...chart,
     title: fill(chart.title),
     subtitle: fill(chart.subtitle),
-    decimals: chart.decimals ?? 1,
-    legendPosition: chart.legendPosition || 'bottom',
-    titleWrap: chart.titleWrap || 'mobile',
-    titlePosition: chart.titlePosition || 'top',
   }
-  const isPie = chart.chartType === 'pie' || chart.chartType === 'donut'
-  const customColors = parseColors(chart.colors)
-  const colors = customColors.length
-    ? customColors
-    : isPie
-    ? PIE_COLORS
-    : SERIES_COLORS
   const buildOption = {
     pie: buildPieOption,
     donut: buildDonutOption,
   }[chart.chartType]
-  const option = (buildOption || buildAxisOption)(settings, data, colors)
+  const option = (buildOption || buildAxisOption)(settings, data, preset.colors)
   const height =
-    isMobile() && chart.mobileHeight ? chart.mobileHeight : chart.height || 440
+    isMobile() && preset.mobileHeight ? preset.mobileHeight : preset.height
 
   return (
     <div style={{ position: 'relative' }}>

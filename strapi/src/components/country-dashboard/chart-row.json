@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_country_dashboard_chart_rows",
+  "info": {
+    "displayName": "ChartRow",
+    "description": "One bar, slice or year of a chart"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "value": {
+      "type": "float",
+      "required": true
+    },
+    "value2": {
+      "type": "float"
+    }
+  }
+}
