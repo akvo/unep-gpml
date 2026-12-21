@@ -125,15 +125,6 @@
                                                          [:topic-type #ig/ref :gpml.handler.detail/topics]
                                                          [:topic-id int?]]}
                                      :handler    #ig/ref :gpml.handler.review/get-reviews}
-                             :post  {:summary    "Assign reviewers for a submission"
-                                     :swagger    {:tags     ["review"]
-                                                  :security [{:id_token []}]}
-                                     :parameters {:path [:map
-                                                         [:topic-type #ig/ref :gpml.handler.detail/topics]
-                                                         [:topic-id int?]]
-                                                  :body [:map
-                                                         [:reviewers [:vector int?]]]}
-                                     :handler    #ig/ref :gpml.handler.review/new-multiple-review}
                              :patch {:summary    "Update review for a submission"
                                      :swagger    {:tags     ["review"]
                                                   :security [{:id_token []}]}
@@ -422,11 +413,7 @@
                           ["/like" {:middleware [#ig/ref :gpml.auth/auth-middleware
                                                  #ig/ref :gpml.auth/auth-required]}
                            [""
-                            {:get {:summary    "Get the liked resources for a given stakeholder"
-                                   :swagger    {:tags     ["like"]
-                                                :security [{:id_token []}]}
-                                   :handler    #ig/ref :gpml.handler.like/get}
-                             :post {:summary    "Creates a `like` for a resource"
+                            {:post {:summary    "Creates a `like` for a resource"
                                     :swagger    {:tags     ["like"]
                                                  :security [{:id_token []}]}
                                     :parameters {:body #ig/ref :gpml.handler.like/post-params}
@@ -483,17 +470,7 @@
                                                            [:topic-id int?]]
                                                    :query #ig/ref :gpml.handler.resource.translation/query-params}
                                       :handler    #ig/ref :gpml.handler.resource.translation/get}
-                             :delete {:middleware [#ig/ref :gpml.auth/auth-middleware
-                                                   #ig/ref :gpml.auth/auth-required]
-                                      :summary    "Remove specific resource translations"
-                                      :swagger    {:tags ["remove resource translations"]}
-                                      :parameters {:path [:map
-                                                          [:topic-type
-                                                           #ig/ref :gpml.handler.resource.translation/topics]
-                                                          [:topic-id int?]]
-                                                   :body #ig/ref :gpml.handler.resource.translation/delete-params}
-                                      :handler    #ig/ref :gpml.handler.resource.translation/delete}
-                             :put    {:middleware [#ig/ref :gpml.auth/auth-middleware
+                             :put   {:middleware [#ig/ref :gpml.auth/auth-middleware
                                                    #ig/ref :gpml.auth/auth-required]
                                       :summary    "Create or edit resource translations"
                                       :swagger    {:tags     ["create resource translations"
@@ -590,12 +567,7 @@
                             {:get {:summary    "Get invitations"
                                    :swagger    {:tags ["invitation"]}
                                    :parameters #ig/ref :gpml.handler.invitation/get-params
-                                   :handler    #ig/ref :gpml.handler.invitation/get}}]
-                           ["/:id"
-                            {:put {:summary    "Accept invitation"
-                                   :swagger    {:tags ["invitation"]}
-                                   :parameters #ig/ref :gpml.handler.invitation/put-params
-                                   :handler    #ig/ref :gpml.handler.invitation/put}}]]
+                                   :handler    #ig/ref :gpml.handler.invitation/get}}]]
                           ["/project" {:middleware [#ig/ref :gpml.auth/auth-middleware
                                                     #ig/ref :gpml.auth/auth-required]}
                            [""
@@ -615,16 +587,6 @@
                                                    :security [{:id_token []}]}
                                       :parameters {:path [:map [:id int?]]}
                                       :handler    #ig/ref :gpml.handler.project/get-by-id}}]]
-                             ;;:put    {:summary    "Update a project"
-                             ;;         :swagger    {:tags ["project"]}
-                             ;;         :parameters #ig/ref :gpml.handler.project/put-params
-                             ;;         :responses  #ig/ref :gpml.handler.project/put-responses
-                             ;;         :handler    #ig/ref :gpml.handler.project/put}
-                             ;;:delete {:summary    "Delete a project"
-                             ;;         :swagger    {:tags ["project"]}
-                             ;;         :parameters #ig/ref :gpml.handler.project/delete-params
-                             ;;         :responses  #ig/ref :gpml.handler.project/delete-responses
-                             ;;         :handler    #ig/ref :gpml.handler.project/delete}}]]
                           ["/programmatic" {:middleware #ig/ref :gpml.handler.programmatic/common-middleware}
                            ["/organisation"
                             {:post {:summary    "Creates an organisation"
@@ -687,20 +649,7 @@
                                      :middleware [#ig/ref :gpml.auth/auth-middleware
                                                   #ig/ref :gpml.auth/auth-required]
                                      :swagger    {:tags ["chat" "curated-channel"]}
-                                     :handler    #ig/ref :gpml.handler.chat-curated-channel/get}
-                              :post {:summary    "Add a channel to the curated list"
-                                     :middleware [#ig/ref :gpml.auth/auth-middleware
-                                                  #ig/ref :gpml.auth/auth-required]
-                                     :swagger    {:tags ["chat" "curated-channel"]}
-                                     :handler    #ig/ref :gpml.handler.chat-curated-channel/post
-                                     :parameters #ig/ref :gpml.handler.chat-curated-channel/post-params}}]
-                            ["/:id"
-                             {:delete {:summary    "Delete a channel from the curated list"
-                                       :middleware [#ig/ref :gpml.auth/auth-middleware
-                                                    #ig/ref :gpml.auth/auth-required]
-                                       :swagger    {:tags ["chat" "curated-channel"]}
-                                       :handler    #ig/ref :gpml.handler.chat-curated-channel/delete
-                                       :parameters #ig/ref :gpml.handler.chat-curated-channel/delete-params}}]]
+                                     :handler    #ig/ref :gpml.handler.chat-curated-channel/get}}]]
 
                            #ig/ref :gpml.handler.chat/dcs-user-routes
                            #ig/ref :gpml.handler.chat/dcs-channel-routes
@@ -901,7 +850,6 @@
  :gpml.handler.review/get-reviewers-params                          {}
  :gpml.handler.review/get-reviewers-responses                       {}
  :gpml.handler.review/get-reviews                                   #ig/ref :gpml.config/common
- :gpml.handler.review/new-multiple-review                           #ig/ref :gpml.config/common
  :gpml.handler.review/update-review                                 #ig/ref :gpml.config/common
  :gpml.handler.review/list-user-reviews                             #ig/ref :gpml.config/common
  :gpml.handler.review/list-user-reviews-params                      {}
@@ -977,7 +925,6 @@
  :gpml.handler.favorite/post                                        #ig/ref :gpml.config/common
  :gpml.handler.favorite/post-params                                 {}
  :gpml.handler.like/post                                            #ig/ref :gpml.config/common
- :gpml.handler.like/get                                             #ig/ref :gpml.config/common
  :gpml.handler.like/delete                                          #ig/ref :gpml.config/common
  :gpml.handler.like/post-params                                     {}
  :gpml.handler.like/get-params                                      {}
@@ -1009,10 +956,8 @@
  :gpml.handler.detail/put-params                                    {}
  :gpml.handler.resource.translation/topics                          {}
  :gpml.handler.resource.translation/get                             #ig/ref :gpml.config/common
- :gpml.handler.resource.translation/delete                          #ig/ref :gpml.config/common
  :gpml.handler.resource.translation/put                             #ig/ref :gpml.config/common
  :gpml.handler.resource.translation/query-params                    {}
- :gpml.handler.resource.translation/delete-params                   {}
  :gpml.handler.resource.translation/put-params                      {}
  :gpml.handler.topic.translation/get                                #ig/ref [:duct/const :gpml.config/common]
  :gpml.handler.topic.translation/get-params                         {}
@@ -1035,20 +980,12 @@
  :gpml.handler.export/get-params                                    {}
  :gpml.handler.invitation/get                                       #ig/ref :gpml.config/common
  :gpml.handler.invitation/get-params                                {}
- :gpml.handler.invitation/put                                       #ig/ref :gpml.config/common
- :gpml.handler.invitation/put-params                                {}
  :gpml.handler.project/post                                         #ig/ref :gpml.config/common
  :gpml.handler.project/post-params                                  {}
  :gpml.handler.project/get                                          #ig/ref :gpml.config/common
  :gpml.handler.project/get-params                                   {}
  :gpml.handler.project/get-responses                                {}
- :gpml.handler.project/put                                          #ig/ref :gpml.config/common
- :gpml.handler.project/put-params                                   {}
- :gpml.handler.project/put-responses                                {}
  :gpml.handler.project/get-by-id                                    #ig/ref :gpml.config/common
- :gpml.handler.project/delete                                       #ig/ref :gpml.config/common
- :gpml.handler.project/delete-params                                {}
- :gpml.handler.project/delete-responses                             {}
  :gpml.handler.case-study/post                                      #ig/ref :gpml.config/common
  :gpml.handler.case-study/post-params                               {}
  :gpml.handler.case-study/post-responses                            {}
@@ -1067,10 +1004,6 @@
  :gpml.handler.programmatic.files-migrator/post                     #ig/ref :gpml.config/common
  :gpml.handler.programmatic.files-migrator/post-params              #ig/ref :gpml.config/common
  :gpml.handler.chat-curated-channel/get                             #ig/ref :gpml.config/common
- :gpml.handler.chat-curated-channel/post                            #ig/ref :gpml.config/common
- :gpml.handler.chat-curated-channel/delete                          #ig/ref :gpml.config/common
- :gpml.handler.chat-curated-channel/post-params                     {}
- :gpml.handler.chat-curated-channel/delete-params                   {}
  :gpml.handler.chat/dcs-user-routes                                 {:middleware [#ig/ref :gpml.auth/auth-middleware
                                                                                   #ig/ref :gpml.auth/auth-required]
                                                                      :config     #ig/ref :gpml.config/common}

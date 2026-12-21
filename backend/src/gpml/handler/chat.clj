@@ -23,13 +23,6 @@
       (r/ok (cske/transform-keys ->snake_case (select-keys result [:success? :stakeholder])))
       (-> result present-error r/server-error))))
 
-(defn- set-user-account-active-status [config {:keys [user parameters]}]
-  (let [chat-account-status (-> parameters :body :active)
-        result (svc.chat/set-user-account-active-status config user chat-account-status)]
-    (if (:success? result)
-      (r/ok (select-keys result [:success?]))
-      (-> result present-error r/server-error))))
-
 (defn- get-user-joined-channels [config {{:keys [chat_account_id]} :user}]
   {:pre [chat_account_id]}
   (let [result (svc.chat/get-channels config chat_account_id)]
@@ -103,18 +96,7 @@
             :handler    (fn do-create-user-account [req]
                           (create-user-account config req))
             :responses  {200 {:body (success-with :stakeholder svc.chat/CreatedUserSnakeCase)}
-                         500 {:body (failure-with :reason any?)}}}
-     :put  {:summary    "Update chat user account status"
-            :middleware middleware
-            :swagger    {:tags ["chat"]}
-            :handler    (fn do-set-user-account-active-status [req]
-                          (set-user-account-active-status config req))
-            :parameters {:body [:map
-                                [:active
-                                 {:optional false}
-                                 boolean?]]}
-            :responses {200 {:body (success-with)}
-                        500 {:body (failure-with :reason any?)}}}}]
+                         500 {:body (failure-with :reason any?)}}}}]
    ["/channel"
     {:get {:summary    "Get all user joined channels"
            :middleware middleware
