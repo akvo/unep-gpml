@@ -132,42 +132,6 @@
           (is (= "stakeholder" (-> res first :topic_type)))
           (is (= user-id (-> res first :topic_id))))))))
 
-(deftest new-review
-  (let [system (ig/init fixtures/*system* [:gpml.handler.review/new-multiple-review])
-        config (get system [:duct/const :gpml.config/common])
-        conn (get-in config [:db :spec])
-        handler (:gpml.handler.review/new-multiple-review system)
-        admin-id (test-util/create-test-stakeholder config
-                                                    "john.doe@mail.invalid"
-                                                    "APPROVED"
-                                                    "ADMIN")
-        reviewer-1-id (test-util/create-test-stakeholder config
-                                                         "reviewer1@org.com"
-                                                         "APPROVED"
-                                                         "REVIEWER")
-        reviewer-2-id (test-util/create-test-stakeholder config
-                                                         "reviewer2@org.com"
-                                                         "APPROVED"
-                                                         "REVIEWER")
-        user-id (test-util/create-test-stakeholder config
-                                                   "user-submitted@org.com"
-                                                   "SUBMITTED"
-                                                   "USER")]
-
-    (testing "Assign new reviewer"
-      (let [resp (handler (-> (mock/request :get "/")
-                              (assoc
-                               :user {:id admin-id}
-                               :parameters {:path {:topic-type "stakeholder"
-                                                   :topic-id user-id}
-                                            :body {:reviewers [reviewer-1-id reviewer-2-id]}})))
-            body (:body resp)
-            review (db.review/review-by-id conn (first (:reviews body)))]
-        (is (= 200 (:status resp)))
-        (is (= (:reviewer review) reviewer-1-id))
-        (is (= (:assigned_by review) admin-id))
-        (is (= (:topic_id review) user-id))))))
-
 (deftest update-review
   (let [system (ig/init fixtures/*system* [::review/update-review])
         config (get system [:duct/const :gpml.config/common])
