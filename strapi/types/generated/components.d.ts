@@ -155,48 +155,34 @@ export interface CountryDashboardChartDefinition extends Schema.Component {
   collectionName: 'components_country_dashboard_chart_definitions';
   info: {
     displayName: 'ChartDefinition';
-    description: 'A chart built in Strapi. Data: paste from Excel (first row = series names, then one row per category)';
+    description: 'A chart built in Strapi: one row per bar, slice or year';
   };
   attributes: {
     title: Attribute.String;
     subtitle: Attribute.String;
-    chartType: Attribute.Enumeration<
-      ['bar', 'stackedBar', 'line', 'pie', 'donut']
-    > &
+    chartType: Attribute.Enumeration<['bar', 'stackedBar', 'pie', 'donut']> &
       Attribute.Required &
       Attribute.DefaultTo<'bar'>;
-    data: Attribute.Text & Attribute.Required;
+    valueName: Attribute.String;
+    value2Name: Attribute.String;
+    rows: Attribute.Component<'country-dashboard.chart-row', true>;
     yAxisLabel: Attribute.String;
     unit: Attribute.String;
-    decimals: Attribute.Integer &
-      Attribute.SetMinMax<{
-        min: 0;
-        max: 6;
-      }> &
-      Attribute.DefaultTo<1>;
-    thousandsSeparator: Attribute.Boolean & Attribute.DefaultTo<true>;
-    colors: Attribute.String;
-    legendPosition: Attribute.Enumeration<['top', 'bottom', 'none']> &
-      Attribute.DefaultTo<'bottom'>;
-    titleStyle: Attribute.Enumeration<['bold', 'heavy', 'light']> &
-      Attribute.DefaultTo<'bold'>;
-    titleWrap: Attribute.Enumeration<['mobile', 'always', 'never']> &
-      Attribute.DefaultTo<'mobile'>;
-    titlePosition: Attribute.Enumeration<['top', 'bottom']> &
-      Attribute.DefaultTo<'top'>;
-    height: Attribute.Integer &
-      Attribute.SetMinMax<{
-        min: 200;
-        max: 1000;
-      }> &
-      Attribute.DefaultTo<440>;
-    mobileHeight: Attribute.Integer &
-      Attribute.SetMinMax<{
-        min: 200;
-        max: 1000;
-      }>;
     sourceLabel: Attribute.String;
     sourceUrl: Attribute.String;
+  };
+}
+
+export interface CountryDashboardChartRow extends Schema.Component {
+  collectionName: 'components_country_dashboard_chart_rows';
+  info: {
+    displayName: 'ChartRow';
+    description: 'One bar, slice or year of a chart';
+  };
+  attributes: {
+    label: Attribute.String & Attribute.Required;
+    value: Attribute.Float & Attribute.Required;
+    value2: Attribute.Float;
   };
 }
 
@@ -272,6 +258,7 @@ declare module '@strapi/types' {
       'cd-blocks.text': CdBlocksText;
       'cd-blocks.two-columns': CdBlocksTwoColumns;
       'country-dashboard.chart-definition': CountryDashboardChartDefinition;
+      'country-dashboard.chart-row': CountryDashboardChartRow;
       'country-dashboard.lifecycle-item': CountryDashboardLifecycleItem;
       'country-dashboard.list-item': CountryDashboardListItem;
       'country-dashboard.table-row': CountryDashboardTableRow;

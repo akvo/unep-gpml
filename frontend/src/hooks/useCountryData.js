@@ -19,15 +19,11 @@ const BLOCKS_POPULATE = [
   'populate[blocks][on][cd-blocks.key-trends][populate]=items',
   'populate[blocks][on][cd-blocks.products-table][populate]=rows',
   'populate[blocks][on][cd-blocks.insight-cards][populate][items][populate]=policyOpportunities',
-  ...[
-    'text',
-    'heading',
-    'chart',
-    'custom-chart',
-    'text-with-chart',
-    'two-columns',
-    'generic-trade-text',
-  ].map((name) => `populate[blocks][on][cd-blocks.${name}][populate]=*`),
+  'populate[blocks][on][cd-blocks.custom-chart][populate][chart][populate]=rows',
+  'populate[blocks][on][cd-blocks.text-with-chart][populate][customChart][populate]=rows',
+  ...['text', 'heading', 'chart', 'two-columns', 'generic-trade-text'].map(
+    (name) => `populate[blocks][on][cd-blocks.${name}][populate]=*`
+  ),
 ].join('&')
 
 // Fields kept from the JSON file: chart data is not editable in Strapi

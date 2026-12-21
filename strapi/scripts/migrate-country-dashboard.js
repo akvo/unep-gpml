@@ -109,14 +109,15 @@ const productsTable = (sheets, type) => {
 };
 
 // Chart definitions (country-dashboard.chart-definition) built from the same
-// sheet rows as the dashboard's chart components; data is tab-separated
+// sheet rows as the dashboard's chart components. Colours, sizes and title
+// styles come from the chart type (see the frontend's CustomChart)
 const UNCTAD_SOURCE = {
   sourceLabel: 'UNCTAD 2023',
   sourceUrl:
     'https://unctad.org/publication/global-trade-plastics-insights-first-life-cycle-trade-database',
 };
 const WTO_SOURCE = { sourceLabel: 'WTO 2023', sourceUrl: 'https://www.wto.org/' };
-const toTsv = (header, rows) => [header, ...rows].map((r) => r.join('\t')).join('\n');
+const toRows = (rows) => rows.map(([label, value, value2]) => ({ label: String(label), value, value2 }));
 const round1 = (v) => parseFloat(Number(v).toFixed(1));
 
 const REGIONS = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'];
@@ -136,8 +137,9 @@ const tradingPartnersChart = (sheets) => {
     return {
       title: 'Import and export of total plastics (2022)',
       chartType: 'stackedBar',
-      data: toTsv(
-        ['Region', 'Import of total plastics', 'Export of total plastics'],
+      valueName: 'Import of total plastics',
+      value2Name: 'Export of total plastics',
+      rows: toRows(
         REGIONS.map((region, i) => [
           region,
           value(importRow, regionKeys[i]),
@@ -146,12 +148,6 @@ const tradingPartnersChart = (sheets) => {
       ),
       yAxisLabel: 'Value (million USD)',
       unit: 'million USD',
-      decimals: 3,
-      colors: '#5BA8A0, #384E85',
-      legendPosition: 'top',
-      titleStyle: 'light',
-      titleWrap: 'never',
-      height: 460,
       ...UNCTAD_SOURCE,
     };
   }
@@ -176,18 +172,9 @@ const tradeCompositionChart = (sheets, type) => {
         : 'Export composition for {{country}}',
     subtitle: 'By material group (million USD)',
     chartType: 'donut',
-    data: toTsv(
-      ['Material group', type === 'import' ? 'Import composition' : 'Export composition'],
-      slices
-    ),
+    valueName: type === 'import' ? 'Import composition' : 'Export composition',
+    rows: toRows(slices),
     unit: 'M$',
-    decimals: 3,
-    colors: '#1B3A5C, #4DB8A4, #5C8099',
-    legendPosition: 'bottom',
-    titleStyle: 'heavy',
-    titleWrap: 'always',
-    height: 440,
-    mobileHeight: 500,
     ...WTO_SOURCE,
   };
 };
@@ -203,15 +190,10 @@ const consumptionChart = (sheets) => {
   return {
     title: 'Apparent plastic consumption (imports-exports) for {{country}}',
     chartType: 'bar',
-    data: toTsv(['Year', 'Apparent consumption'], years.map((y) => [y, row[y]])),
+    valueName: 'Apparent consumption',
+    rows: toRows(years.map((y) => [y, row[y]])),
     yAxisLabel: 'million USD',
     unit: 'million USD',
-    decimals: 1,
-    thousandsSeparator: false,
-    colors: '#4DB8A4',
-    legendPosition: 'bottom',
-    titleStyle: 'bold',
-    height: 400,
     ...UNCTAD_SOURCE,
   };
 };
@@ -221,13 +203,7 @@ const productionChart = (s) =>
     ? {
         title: s.chartTitle,
         chartType: 'pie',
-        data: toTsv(['Product', 'Value'], s.chartData.map((d) => [d.name, d.value])),
-        decimals: 0,
-        legendPosition: 'bottom',
-        titleStyle: 'bold',
-        titleWrap: 'never',
-        titlePosition: 'bottom',
-        height: 700,
+        rows: toRows(s.chartData.map((d) => [d.name, d.value])),
         sourceLabel: s.chartSource,
         sourceUrl: s.chartSourceUrl,
       }
