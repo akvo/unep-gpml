@@ -9,7 +9,6 @@
    [gpml.handler.stakeholder.tag :as handler.stakeholder.tag]
    [gpml.util :as util]
    [gpml.util.postgresql :as pg-util]
-   [gpml.util.regular-expressions :as util.regex]
    [integrant.core :as ig])
   (:import
    (java.sql SQLException)))
@@ -32,13 +31,6 @@
     {:optional true
      :swagger {:description "Comma separated list of invitation IDs."}}
     [:string {:min 1}]]])
-
-(def ^:private put-invitation-params
-  [:map
-   [:id
-    [:and
-     [:string {:min 1}]
-     [:re util.regex/uuid-regex]]]])
 
 (defn- api-opts->opts [{:keys [id emails stakeholders_ids ids pending]}]
   (cond-> {}
@@ -86,40 +78,9 @@
                          :reason :could-not-get-invitations
                          :error-details {:message (.getMessage t)}})))))
 
-(defn- accept-invitation [{:keys [db logger]}
-                          {{:keys [query path]} :parameters user :user}]
-  (try
-    (let [opts (api-opts->opts (merge query path))
-          {:keys [success? invitation reason] :as get-invitation-result}
-          (db.invitation/get-invitation (:spec db)
-                                        {:filters {:ids [(:id opts)]}})]
-      (if-not success?
-        (if (= reason :not-found)
-          (r/not-found {})
-          (r/server-error (dissoc get-invitation-result :success?)))
-        (if-not (= (:stakeholder-id invitation) (:id user))
-          (r/forbidden {:message "Unauthorized"})
-          (let [result (db.invitation/accept-invitation (:spec db) (:id invitation))]
-            (if (:success? result)
-              (r/ok {})
-              (r/server-error (dissoc result :success?)))))))
-    (catch Exception e
-      (log logger :error :failed-to-accept-invitation e)
-      (if (instance? SQLException e)
-        (r/server-error {:reason (pg-util/get-sql-state e)})
-        (r/server-error {:reason :could-not-update-invitation
-                         :error-details {:message (.getMessage e)}})))))
-
 (defmethod ig/init-key :gpml.handler.invitation/get [_ config]
   (fn [req]
     (get-invitations config req)))
 
-(defmethod ig/init-key :gpml.handler.invitation/put [_ config]
-  (fn [req]
-    (accept-invitation config req)))
-
 (defmethod ig/init-key :gpml.handler.invitation/get-params [_ _]
   {:query get-invitations-params})
-
-(defmethod ig/init-key :gpml.handler.invitation/put-params [_ _]
-  {:path put-invitation-params})

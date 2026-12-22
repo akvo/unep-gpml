@@ -37,20 +37,6 @@
                :type "integer"}}
     [:int {:min 1}]]])
 
-(defmethod ig/init-key ::get [_ {:keys [logger db]}]
-  (fn [{:keys [user]}]
-    (try
-      (let [db (:spec db)]
-        (r/ok {:success? true
-               :results (db.like/get-likes db {:stakeholder-id (:id user)})}))
-      (catch Exception e
-        (log logger :error :failed-to-like-resource e)
-        (r/server-error {:success? false
-                         :reason :failed-to-like-resource
-                         :error-details {:error (if (instance? SQLException e)
-                                                  (pg-util/get-sql-state e)
-                                                  (.getMessage e))}})))))
-
 (defmethod ig/init-key ::post [_ {:keys [logger db]}]
   (fn [{:keys [user body-params]}]
     (try
