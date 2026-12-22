@@ -25,6 +25,14 @@
         }
       }
     },
+    "title": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
     "blocks": {
       "type": "dynamiczone",
       "components": [
@@ -45,7 +53,7 @@
         }
       }
     },
-    "placeholders": {
+    "placeholdersTemplate": {
       "type": "json",
       "pluginOptions": {
         "i18n": {

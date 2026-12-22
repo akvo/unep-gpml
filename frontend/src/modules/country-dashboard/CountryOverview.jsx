@@ -15,7 +15,7 @@ import styles from './CountryOverview.module.scss'
 import { t } from '@lingui/macro'
 
 import useLayerInfo from '../../hooks/useLayerInfo'
-import useCategories from '../../hooks/useCategories'
+import useGenericTemplates from '../../hooks/useGenericTemplates'
 
 // Section components for the one-pager
 import ProductionSection from './sections/ProductionSection'
@@ -128,12 +128,12 @@ const wrapPlaceholders = (template) => {
   })
 }
 
-// Helper: extract unique ArcGIS layer IDs from a Strapi category object
-const extractLayerIds = (categoryObject) => {
-  if (!categoryObject?.attributes?.textTemplate?.placeholders) return []
+// Helper: extract unique ArcGIS layer IDs from a generic template's placeholders
+const extractLayerIds = (genericTemplate) => {
+  if (!genericTemplate?.placeholders) return []
   return [
     ...new Set(
-      categoryObject.attributes.textTemplate.placeholders.map((placeholder) =>
+      genericTemplate.placeholders.map((placeholder) =>
         placeholder
           .split('=')[0]
           .split(/(_year|_total|_last|_first|_city|\*|\/|\+|\-)/)[0]
@@ -160,16 +160,17 @@ const filterLayersByCountry = (layers, layerIds, countryCode, countryName) => {
 
 // Helper: compile a Strapi template and split into two columns
 const buildStrapiSectionContent = (
-  categoryObject,
+  genericTemplate,
   placeholdersData,
   tooltipsData,
   countryName,
   splitFn
 ) => {
-  if (!categoryObject || Object.keys(placeholdersData).length === 0) return null
+  if (!genericTemplate || Object.keys(placeholdersData).length === 0)
+    return null
 
   const processedPlaceholders = { ...placeholdersData }
-  const rawTemplate = categoryObject.attributes?.textTemplate?.template || ''
+  const rawTemplate = genericTemplate.template || ''
   const wrappedTemplate = wrapPlaceholders(rawTemplate)
   const compiledTemplate = Handlebars.compile(wrappedTemplate, {
     noEscape: true,
@@ -211,7 +212,11 @@ const CountryOverview = ({
   const router = useRouter()
   const { query } = router
   const [isMobile, setIsMobile] = useState(false)
-  const { categories } = useCategories()
+  const {
+    trade: tradeTemplate,
+    waste: wasteTemplate,
+    environment: envTemplate,
+  } = useGenericTemplates()
 
   const { layers, loading: layerLoading } = useLayerInfo({
     countryCode: query.countryCode,
@@ -235,51 +240,28 @@ const CountryOverview = ({
   const showModal = () => setModalVisible(true)
   const handleClose = () => setModalVisible(false)
 
-  // --- Strapi category objects (memoized to stabilize references) ---
-  const tradeCategoryObject = useMemo(
-    () =>
-      categories.find(
-        (c) => c.attributes.categoryId === CATEGORY_IDS.INDUSTRY_AND_TRADE
-      ),
-    [categories]
-  )
-  const wasteCategoryObject = useMemo(
-    () =>
-      categories.find(
-        (c) => c.attributes.categoryId === CATEGORY_IDS.WASTE_MANAGEMENT
-      ),
-    [categories]
-  )
-  const envCategoryObject = useMemo(
-    () =>
-      categories.find(
-        (c) => c.attributes.categoryId === CATEGORY_IDS.ENVIRONMENTAL_IMPACT
-      ),
-    [categories]
-  )
-
   // --- Layer filtering per category (memoized to prevent re-fetch cascade) ---
   const tradeLayerJson = useMemo(
     () =>
       filterLayersByCountry(
         layers,
-        extractLayerIds(tradeCategoryObject),
+        extractLayerIds(tradeTemplate),
         query.countryCode,
         query.country
       ),
-    [layers, tradeCategoryObject, query.countryCode, query.country]
+    [layers, tradeTemplate, query.countryCode, query.country]
   )
   const wasteLayerJson = useMemo(
     () =>
       filterLayersByCountry(
         layers,
-        !isExcelCountry ? extractLayerIds(wasteCategoryObject) : [],
+        !isExcelCountry ? extractLayerIds(wasteTemplate) : [],
         query.countryCode,
         query.country
       ),
     [
       layers,
-      wasteCategoryObject,
+      wasteTemplate,
       isExcelCountry,
       query.countryCode,
       query.country,
@@ -289,13 +271,13 @@ const CountryOverview = ({
     () =>
       filterLayersByCountry(
         layers,
-        !isExcelCountry ? extractLayerIds(envCategoryObject) : [],
+        !isExcelCountry ? extractLayerIds(envTemplate) : [],
         query.countryCode,
         query.country
       ),
     [
       layers,
-      envCategoryObject,
+      envTemplate,
       isExcelCountry,
       query.countryCode,
       query.country,
@@ -304,22 +286,22 @@ const CountryOverview = ({
 
   // --- Memoize placeholder arrays to stabilize references ---
   const tradePlaceholderKeys = useMemo(
-    () => tradeCategoryObject?.attributes?.textTemplate?.placeholders || [],
-    [tradeCategoryObject]
+    () => tradeTemplate?.placeholders || [],
+    [tradeTemplate]
   )
   const wastePlaceholderKeys = useMemo(
     () =>
       !isExcelCountry
-        ? wasteCategoryObject?.attributes?.textTemplate?.placeholders || []
+        ? wasteTemplate?.placeholders || []
         : [],
-    [isExcelCountry, wasteCategoryObject]
+    [isExcelCountry, wasteTemplate]
   )
   const envPlaceholderKeys = useMemo(
     () =>
       !isExcelCountry
-        ? envCategoryObject?.attributes?.textTemplate?.placeholders || []
+        ? envTemplate?.placeholders || []
         : [],
-    [isExcelCountry, envCategoryObject]
+    [isExcelCountry, envTemplate]
   )
 
   // --- useReplacedText hooks (gated on layerLoading to prevent double-fetch) ---
@@ -375,7 +357,7 @@ const CountryOverview = ({
   // --- Build Strapi trade content (for all countries) ---
   let strapiTradeContent = null
   if (
-    tradeCategoryObject &&
+    tradeTemplate &&
     !tradeLoading &&
     Object.keys(tradePlaceholders).length > 0
   ) {
@@ -398,7 +380,7 @@ const CountryOverview = ({
     ).toFixed(1)
 
     const rawTemplate =
-      tradeCategoryObject.attributes?.textTemplate?.template || ''
+      tradeTemplate.template || ''
     const wrappedTemplate = wrapPlaceholders(rawTemplate)
     const compiledTemplate = Handlebars.compile(wrappedTemplate, {
       noEscape: true,
@@ -472,7 +454,7 @@ const CountryOverview = ({
   // --- Build Strapi waste content (non-Excel only) ---
   const strapiWasteContent = !isExcelCountry
     ? buildStrapiSectionContent(
-        wasteCategoryObject,
+        wasteTemplate,
         wastePlaceholders,
         wasteTooltips,
         countryName,
@@ -483,7 +465,7 @@ const CountryOverview = ({
   // --- Build Strapi environment content (non-Excel only) ---
   const strapiEnvironmentContent = !isExcelCountry
     ? buildStrapiSectionContent(
-        envCategoryObject,
+        envTemplate,
         envPlaceholders,
         envTooltips,
         countryName,
@@ -520,11 +502,11 @@ const CountryOverview = ({
             layers={layers}
             layerLoading={layerLoading}
             {...(isFirst ? { headerExtra: submitButton } : {})}
-            {...(section.key === 'trade' ? { strapiTradeContent, tradeCategoryName: tradeCategoryObject?.attributes?.name } : {})}
+            {...(section.key === 'trade' ? { strapiTradeContent, tradeCategoryName: tradeTemplate?.title } : {})}
             {...(section.key === 'waste-management'
-  ? { strapiWasteContent, wasteCategoryName: wasteCategoryObject?.attributes?.name }
+  ? { strapiWasteContent, wasteCategoryName: wasteTemplate?.title }
   : {})}
-            {...(section.key === 'environment' ? { strapiEnvironmentContent, envCategoryName: envCategoryObject?.attributes?.name } : {})}
+            {...(section.key === 'environment' ? { strapiEnvironmentContent, envCategoryName: envTemplate?.title } : {})}
           />
         )
       })}

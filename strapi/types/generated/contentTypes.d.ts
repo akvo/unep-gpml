@@ -882,6 +882,12 @@ export interface ApiCdEnvironmentCdEnvironment extends Schema.CollectionType {
           localized: false;
         };
       }>;
+    title: Attribute.String &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
     blocks: Attribute.DynamicZone<
       [
         'cd-blocks.text',
@@ -900,7 +906,7 @@ export interface ApiCdEnvironmentCdEnvironment extends Schema.CollectionType {
           localized: true;
         };
       }>;
-    placeholders: Attribute.JSON &
+    placeholdersTemplate: Attribute.JSON &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
@@ -1086,6 +1092,12 @@ export interface ApiCdTradeCdTrade extends Schema.CollectionType {
           localized: false;
         };
       }>;
+    title: Attribute.String &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
     blocks: Attribute.DynamicZone<
       [
         'cd-blocks.text',
@@ -1105,7 +1117,7 @@ export interface ApiCdTradeCdTrade extends Schema.CollectionType {
           localized: true;
         };
       }>;
-    placeholders: Attribute.JSON &
+    placeholdersTemplate: Attribute.JSON &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
@@ -1160,6 +1172,12 @@ export interface ApiCdWasteManagementCdWasteManagement
           localized: false;
         };
       }>;
+    title: Attribute.String &
+      Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
     blocks: Attribute.DynamicZone<
       [
         'cd-blocks.text',
@@ -1178,7 +1196,7 @@ export interface ApiCdWasteManagementCdWasteManagement
           localized: true;
         };
       }>;
-    placeholders: Attribute.JSON &
+    placeholdersTemplate: Attribute.JSON &
       Attribute.SetPluginOptions<{
         i18n: {
           localized: true;

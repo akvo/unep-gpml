@@ -6,8 +6,9 @@
  * (frontend/public/data/countries/*.json) into the CD_* Strapi content types,
  * as blocks that reproduce the current section layouts.
  *
- * With --generic-from, the GENERIC entries are also seeded from the Category
- * text templates of that Strapi (English only).
+ * With --generic-from, the GENERIC entries (template, placeholders and section
+ * title used for every country) are also seeded from the Category text
+ * templates of that Strapi, in each language the Category exists in.
  *
  * Entries are upserted by countryCode and published, so the script can be
  * re-run safely. Chart data stays in the JSON files.
@@ -325,32 +326,69 @@ const upsert = async (api, countryCode, data) => {
 const hasContent = (section) =>
   section && Object.values(section).some((v) => (Array.isArray(v) ? v.length : v));
 
-const migrateGeneric = async () => {
-  const res = await fetch(`${GENERIC_FROM}/api/categories?locale=en&pagination[pageSize]=100`);
-  if (!res.ok) throw new Error(`GET categories from ${GENERIC_FROM} -> ${res.status}`);
-  const categories = (await res.json()).data || [];
+// Languages of the site; GENERIC gets the Category template of each language
+// the Category exists in (the default locale, en, first)
+const GENERIC_LOCALES = ['en', 'fr', 'es'];
 
+// Upserts the GENERIC entry of a non-default locale as a localization of the
+// en entry
+const upsertLocalization = async (api, locale, data) => {
+  const query = `filters[countryCode][$eq]=${GENERIC_CODE}&publicationState=preview`;
+  const existing = await request('GET', `${api}s?${query}&locale=${locale}`);
+  const publishedAt = new Date().toISOString();
+  const id = existing.data?.[0]?.id;
+  if (id) {
+    await request('PUT', `${api}s/${id}`, { data: { ...data, publishedAt } });
+    return 'updated';
+  }
+  const base = await request('GET', `${api}s?${query}&locale=en`);
+  const baseId = base.data?.[0]?.id;
+  if (!baseId) throw new Error('no en GENERIC entry to localize');
+  await request('POST', `${api}s/${baseId}/localizations`, {
+    ...data,
+    countryCode: GENERIC_CODE,
+    locale,
+    publishedAt,
+  });
+  return 'created';
+};
+
+const migrateGeneric = async () => {
   let failures = 0;
-  for (const [categoryId, { api }] of Object.entries(GENERIC_SOURCES)) {
-    const category = categories.find((c) => c.attributes.categoryId === categoryId);
-    const textTemplate = category?.attributes?.textTemplate;
-    if (!textTemplate?.template) {
-      console.log(`${GENERIC_CODE} ${api}: skipped (no template on category ${categoryId})`);
-      continue;
-    }
-    if (DRY_RUN) {
-      console.log(`${GENERIC_CODE} ${api}: would upsert from category ${categoryId}`);
-      continue;
-    }
-    try {
-      const result = await upsert(api, GENERIC_CODE, {
-        blocks: [textBlock(textTemplate.template)],
-        placeholders: textTemplate.placeholders || [],
-      });
-      console.log(`${GENERIC_CODE} ${api}: ${result} from category ${categoryId}`);
-    } catch (err) {
-      failures += 1;
-      console.error(`${GENERIC_CODE} ${api}: FAILED ${err.message}`);
+  for (const locale of GENERIC_LOCALES) {
+    const res = await fetch(
+      `${GENERIC_FROM}/api/categories?locale=${locale}&pagination[pageSize]=100`
+    );
+    if (!res.ok) throw new Error(`GET categories (${locale}) from ${GENERIC_FROM} -> ${res.status}`);
+    const categories = (await res.json()).data || [];
+
+    for (const [categoryId, { api }] of Object.entries(GENERIC_SOURCES)) {
+      const label = `${GENERIC_CODE} ${api} (${locale})`;
+      const category = categories.find((c) => c.attributes.categoryId?.trim() === categoryId);
+      if (!category) {
+        console.log(`${label}: skipped (no category ${categoryId} in this language)`);
+        continue;
+      }
+      if (DRY_RUN) {
+        console.log(`${label}: would upsert from category ${categoryId}`);
+        continue;
+      }
+      const { name, textTemplate } = category.attributes;
+      const data = {
+        title: name,
+        blocks: textTemplate?.template ? [textBlock(textTemplate.template)] : [],
+        placeholdersTemplate: textTemplate?.placeholders || [],
+      };
+      try {
+        const result =
+          locale === 'en'
+            ? await upsert(api, GENERIC_CODE, data)
+            : await upsertLocalization(api, locale, data);
+        console.log(`${label}: ${result} from category ${categoryId}`);
+      } catch (err) {
+        failures += 1;
+        console.error(`${label}: FAILED ${err.message}`);
+      }
     }
   }
   return failures;
