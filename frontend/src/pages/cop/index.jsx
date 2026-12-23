@@ -1,4 +1,4 @@
-import Head from 'next/head'
+import Seo from '../../components/seo'
 import styles from './index.module.scss'
 import { PinDoc } from '../../components/icons'
 import { Tag } from 'antd'
@@ -63,9 +63,10 @@ const Page = ({ isAuthenticated, setLoginVisible, profile, setShouldJoin }) => {
 
   return (
     <>
-      <Head>
-        <title>Communities of Practice | Global Plastics Hub</title>
-      </Head>
+      <Seo
+        title="Communities of Practice"
+        description="Communities of Practice bring experts together around specific topics to share knowledge and coordinate action on plastic pollution."
+      />
       <div className={styles.page}>
         <div className="container" id="main-content">
           <div className="hero">

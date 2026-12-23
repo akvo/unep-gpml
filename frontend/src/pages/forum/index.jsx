@@ -17,7 +17,7 @@ import api from '../../utils/api'
 import ForumMembers from '../../modules/forum/forum-members'
 import { Trans, t } from '@lingui/macro'
 import { loadCatalog } from '../../translations/utils'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 import TextArea from 'antd/lib/input/TextArea'
 import { MoreOutlined } from '@ant-design/icons'
 
@@ -113,10 +113,10 @@ const Forum = ({
 
   return (
     <>
-      <Head>
-        {/* HTML Meta Tags */}
-        <title>Forums | Global Plastics Hub</title>
-      </Head>
+      <Seo
+        title="Forums"
+        description="Discussion forums where the Global Plastics Hub community shares questions, ideas and experience on plastic pollution."
+      />
       <div className="container">
         <div className={styles.forumHome}>
           <span className="h-xs title">

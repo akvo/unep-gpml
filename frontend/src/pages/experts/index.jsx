@@ -1,14 +1,15 @@
 import React from 'react'
 import ExpertsPage from '../../modules/experts/view'
 import { loadCatalog } from '../../translations/utils'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 
 function Experts({ setLoginVisible, isAuthenticated }) {
   return (
     <>
-      <Head>
-        <title>Experts | UNEP GPML Digital Platform</title>
-      </Head>
+      <Seo
+        title="Experts"
+        description="Find experts on plastic pollution and marine litter in the Global Plastics Hub community."
+      />
       <ExpertsPage
         setLoginVisible={setLoginVisible}
         isAuthenticated={isAuthenticated}

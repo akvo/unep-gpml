@@ -1,14 +1,12 @@
 import React from 'react'
 import WorkspacePage from '../../modules/workspace/view'
 import { loadCatalog } from '../../translations/utils'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 
 function Workspace({ profile, isAuthenticated, setLoginVisible }) {
   return (
     <>
-      <Head>
-        <title>Workspace | UNEP GPML Digital Platform</title>
-      </Head>
+      <Seo title="Workspace" noindex />
       <WorkspacePage {...{ profile, isAuthenticated, setLoginVisible }} />
     </>
   )

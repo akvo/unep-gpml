@@ -4,6 +4,7 @@ import Landing from '../pages/landing'
 import api from '../utils/api'
 import axios from 'axios'
 import { getStrapiUrl } from '../utils/misc'
+import Seo from '../components/seo'
 
 function HomePage({
   isAuthenticated,
@@ -14,14 +15,17 @@ function HomePage({
   layers,
 }) {
   return (
-    <Landing
-      isAuthenticated={isAuthenticated}
-      setLoginVisible={setLoginVisible}
-      data={data?.counts}
-      i18n={i18n}
-      cop={cop?.meta?.pagination?.total}
-      layers={layers?.meta?.pagination?.total}
-    />
+    <>
+      <Seo />
+      <Landing
+        isAuthenticated={isAuthenticated}
+        setLoginVisible={setLoginVisible}
+        data={data?.counts}
+        i18n={i18n}
+        cop={cop?.meta?.pagination?.total}
+        layers={layers?.meta?.pagination?.total}
+      />
+    </>
   )
 }
 

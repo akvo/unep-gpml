@@ -2,7 +2,7 @@ import { useState } from 'react'
 import axios from 'axios'
 import styles from './style.module.scss'
 import moment from 'moment'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 import { loadCatalog } from '../../translations/utils'
 import { getStrapiUrl } from '../../utils/misc'
 import { Form as AntdForm, Input, Row, Col, notification } from 'antd'
@@ -46,9 +46,10 @@ const StrapiPage = ({ pageData }) => {
 
   return (
     <div className={styles.page}>
-      <Head>
-        <title>{pageData.attributes.title} | Global Plastics Hub</title>
-      </Head>
+      <Seo
+        title={pageData.attributes.title}
+        description={pageData.attributes.content}
+      />
       <div className="container" id="main-content">
         <h1 className="h-l">{pageData.attributes.title}</h1>
         <div

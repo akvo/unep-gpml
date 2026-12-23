@@ -120,7 +120,19 @@ const DetailsView = ({
     transnationalOptions: s.transnationalOptions,
   }))
   const router = useRouter()
-  const [data, setData] = useState(null)
+  // Server data is rendered on the server, so crawlers get the page content
+  const [data, setData] = useState(() =>
+    isServer && serverData
+      ? {
+          ...serverData,
+          summary:
+            serverData.summary ||
+            serverData.abstract ||
+            serverData.remarks ||
+            serverData.description,
+        }
+      : null
+  )
   const [relations, setRelations] = useState([])
   const [comments, setComments] = useState([])
   const [likes, setLikes] = useState([])

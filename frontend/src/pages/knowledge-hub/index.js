@@ -18,7 +18,7 @@ import { DownOutlined, LoadingOutlined } from '@ant-design/icons'
 import { loadCatalog } from '../../translations/utils'
 import Link from 'next/link'
 import { useLifecycleStageTags } from '../../utils/misc'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 import translationService from '../../utils/translationService'
 // import { lifecycleStageTags } from '../../utils/misc'
 
@@ -393,9 +393,10 @@ const KnowledgeHub = ({
   }
   return (
     <div className={styles.knowledgeHub}>
-      <Head>
-        <title>Knowledge Library | Global Plastics Hub</title>
-      </Head>
+      <Seo
+        title="Knowledge Library"
+        description="Browse the policies, action plans, technical and financing resources, case studies and events shared on the Global Plastics Hub."
+      />
       <aside className="filter-sidebar">
         <div className="sticky">
           <Input

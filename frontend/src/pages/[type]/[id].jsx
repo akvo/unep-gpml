@@ -4,7 +4,7 @@ import NewDetailsView from '../../modules/details-page/view'
 import api from '../../utils/api'
 import { getTypeByResource } from '../../modules/flexible-forms/view'
 import { loadCatalog } from '../../translations/utils'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 import ProjectDetail from '../../modules/project-detail/project-detail'
 import translationService from '../../utils/translationService'
 import { LoadingOutlined } from '@ant-design/icons'
@@ -29,32 +29,18 @@ const Details = ({
   translations,
   setLoginVisible,
   isAuthenticated,
-  domainValue,
 }) => {
   const router = useRouter()
   const { type, id } = router.query
-  const [data, setData] = useState(null)
-  const [isLoading, setIsLoading] = useState(true)
-  if (!VALID_TYPES.includes(type)) {
-    return <p>Invalid type!</p>
-  }
-
-  const sliceMetaDesc = (words = '', maxLength = 158) => {
-    if (words?.length <= maxLength) {
-      return words
-    }
-    let slicedWords = words?.slice(0, maxLength)
-    let lastSpaceIndex = slicedWords?.lastIndexOf(' ')
-    if (lastSpaceIndex !== -1) {
-      slicedWords = slicedWords?.slice(0, lastSpaceIndex)
-    }
-    return slicedWords
-  }
+  // English is rendered on the server as is; other languages are translated
+  // in the browser
+  const [data, setData] = useState(router.locale === 'en' ? initialData : null)
+  const [isLoading, setIsLoading] = useState(router.locale !== 'en')
 
   useEffect(() => {
     const translateData = async () => {
-      setIsLoading(true)
       if (router.locale !== 'en' && initialData) {
+        setIsLoading(true)
         try {
           const dataWithType = {
             ...initialData,
@@ -82,49 +68,26 @@ const Details = ({
     translateData()
   }, [router.locale, initialData, type, id])
 
-  if (isLoading || !data) {
-    return (
-      <div className={styles.loadingContainer}>
-        <LoadingOutlined spin /> <Trans>Loading...</Trans>
-      </div>
-    )
-  }
+  // The tags come from the server data so crawlers and link previews get
+  // them without running the page scripts
+  const seoData = data || initialData
 
   return (
     <>
-      <Head>
-        {/* HTML Meta Tags */}
-        <title>{data?.title}</title>
-        <meta name="description" content={sliceMetaDesc(data?.summary)} />
-        <meta property="og:type" content="website" />
-
-        {/* Facebook Meta Tags */}
-        <meta
-          property="og:url"
-          content={`https://${domainValue}/${type}/${id}`}
-        />
-        <meta property="og:title" content={data?.title} />
-        <meta
-          property="og:description"
-          content={sliceMetaDesc(data?.summary)}
-        />
-        <meta property="og:image" content={data?.image} />
-
-        {/* Twitter Meta Tags */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta property="twitter:domain" content={domainValue} />
-        <meta
-          property="twitter:url"
-          content={`https://${domainValue}/${type}/${id}`}
-        />
-        <meta name="twitter:title" content={data?.title} />
-        <meta
-          name="twitter:description"
-          content={sliceMetaDesc(data?.summary)}
-        />
-        <meta name="twitter:image" content={data?.image} />
-      </Head>
-      {type === 'project' ? (
+      <Seo
+        title={seoData?.title}
+        description={
+          seoData?.summary || seoData?.abstract || seoData?.description
+        }
+        image={seoData?.image || seoData?.thumbnail}
+        type="article"
+        path={`/${type}/${id}`}
+      />
+      {isLoading || !data ? (
+        <div className={styles.loadingContainer}>
+          <LoadingOutlined spin /> <Trans>Loading...</Trans>
+        </div>
+      ) : type === 'project' ? (
         <ProjectDetail
           {...{ data, setLoginVisible, isAuthenticated, isServer: true }}
         />
@@ -161,11 +124,7 @@ export async function getServerSideProps(context) {
     : `${baseUrl}/api/`
 
   if (!VALID_TYPES.includes(type)) {
-    return {
-      props: {
-        invalidType: true,
-      },
-    }
+    return { notFound: true }
   }
 
   try {
@@ -187,10 +146,12 @@ export async function getServerSideProps(context) {
         translations: translationsRes != null ? translationsRes?.data : null,
         url: baseUrl,
         i18n: await loadCatalog(context.locale),
-        domainValue: req?.headers?.host,
       },
     }
   } catch (error) {
+    if (error?.response?.status === 404) {
+      return { notFound: true }
+    }
     return {
       props: {
         error: error,

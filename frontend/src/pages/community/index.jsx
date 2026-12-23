@@ -1,14 +1,15 @@
 import React from 'react'
 import StakeholderOverview from '../../modules/stakeholder-overview/view'
 import { loadCatalog } from '../../translations/utils'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 
 function Community({ setLoginVisible, isAuthenticated, loadingProfile }) {
   return (
     <>
-      <Head>
-        <title>Members | UNEP GPML Digital Platform</title>
-      </Head>
+      <Seo
+        title="Members"
+        description="Individuals and organisations of the Global Partnership on Plastic Pollution and Marine Litter community."
+      />
       <StakeholderOverview
         {...{ loadingProfile, setLoginVisible, isAuthenticated }}
       />
