@@ -14,6 +14,7 @@ import StakeholderCard from '../../components/stakeholder-card/stakeholder-card'
 import { LoadingOutlined } from '@ant-design/icons'
 import { Pointer, ThoughtBubble } from '../../components/icons'
 import { loadCatalog } from '../../translations/utils'
+import Seo from '../../components/seo'
 import classNames from 'classnames'
 // import { Trans } from '@lingui/react'
 import { t, Trans } from '@lingui/macro'
@@ -85,6 +86,7 @@ const Search = ({ setLoginVisible, isAuthenticated }) => {
   }
   return (
     <div className={styles.search}>
+      <Seo title="Search" noindex />
       <div className="container">
         <SearchBar onSearch={handleSearch} {...{ loading }} />
         <div className="content">

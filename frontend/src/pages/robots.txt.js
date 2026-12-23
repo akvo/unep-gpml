@@ -1,30 +1,40 @@
+import { SITE_URL } from '../components/seo'
+
+// Member profiles, pages behind a login and search results, in every language
+const PRIVATE_PATHS = [
+  '/stakeholder/',
+  '/organisation/',
+  '/workspace',
+  '/profile',
+  '/admin',
+  '/edit',
+  '/add-content',
+  '/flexible-forms',
+  '/onboarding',
+  '/entity-signup',
+  '/login',
+  '/unsubscribe-chat',
+  '/search',
+]
+const LOCALE_PREFIXES = ['', '/fr', '/es']
+
 export async function getServerSideProps({ res }) {
   res.setHeader('Content-Type', 'text/plain')
-  const robotsTxt = `
-    User-agent: *
-    Disallow: /stakeholder/
-    Disallow: /organisation/
-    Disallow: /workspace/
-    
-    Allow: /data/maps
-    Allow: /knowledge-hub
-    Allow: /knowledge/learning-centre
-    Allow: /post/
-    Allow: /page/
-    Allow: /partnership
-    Allow: /cop
-    Allow: /forum
-    Allow: /technical-resource/
-    Allow: /policy/
-    Allow: /action-plan/
-    Allow: /event/
-    Allow: /financing-resource/
-    Allow: /technology/
 
-    Sitemap: https://globalplasticshub.org/sitemap.xml
-    `
+  // Only production is indexed: test and staging would duplicate its content
+  const robotsTxt =
+    process.env.NEXT_PUBLIC_ENV === 'prod'
+      ? [
+          'User-agent: *',
+          ...LOCALE_PREFIXES.flatMap((prefix) =>
+            PRIVATE_PATHS.map((path) => `Disallow: ${prefix}${path}`)
+          ),
+          '',
+          `Sitemap: ${SITE_URL}/sitemap.xml`,
+        ].join('\n')
+      : ['User-agent: *', 'Disallow: /'].join('\n')
 
-  res.write(robotsTxt)
+  res.write(`${robotsTxt}\n`)
   res.end()
 
   return { props: {} }

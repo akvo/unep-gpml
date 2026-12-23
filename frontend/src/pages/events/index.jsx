@@ -1,14 +1,15 @@
 import React from 'react'
 import EventPage from '../../modules/event-page/view'
 import { loadCatalog } from '../../translations/utils'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 
 function Events({ setLoginVisible, isAuthenticated }) {
   return (
     <>
-      <Head>
-        <title>Events | UNEP GPML Digital Platform</title>
-      </Head>
+      <Seo
+        title="Events"
+        description="Upcoming and past events on plastic pollution and marine litter from the Global Plastics Hub community."
+      />
       <EventPage
         setLoginVisible={setLoginVisible}
         isAuthenticated={isAuthenticated}

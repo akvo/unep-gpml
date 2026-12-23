@@ -216,9 +216,9 @@ const Header = ({
       <h3 className="detail-resource-type content-heading">
         {topicNames(type)}
       </h3>
-      <h4 className="detail-resource-title">
+      <h1 className="detail-resource-title">
         {selectedLanguage ? translations?.title[selectedLanguage] : data?.title}
-      </h4>
+      </h1>
       {data && !loading && !isAdmin && (
         <div className="meta">
           <AssignedBadges

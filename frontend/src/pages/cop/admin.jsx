@@ -1,6 +1,6 @@
 import { Form, Input, Select } from 'antd'
 import { UIStore } from '../../store'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 import { useState } from 'react'
 import { loadCatalog } from '../../translations/utils'
 
@@ -18,9 +18,7 @@ const Page = () => {
 
   return (
     <>
-      <Head>
-        <title>Communities of Practice | UNEP GPML Digital Platform</title>
-      </Head>
+      <Seo title="Communities of Practice" noindex />
       <div>
         <div className="container">
           <div style={{ margin: 50 }}>

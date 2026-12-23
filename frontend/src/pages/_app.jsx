@@ -15,6 +15,7 @@ import { withNewLayout } from '../layouts/new-layout'
 import { I18nProvider } from '@lingui/react'
 import { useLinguiInit } from '../translations/utils'
 import Script from 'next/script'
+import { DefaultSeo } from '../components/seo'
 
 function LoadMotomoAnalytics() {
   const motomoSiteId = typeof window !== 'undefined' ? window.__ENV__.motomo.siteId : ''
@@ -393,12 +394,8 @@ function MyApp({ Component, pageProps }) {
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#020A5C" />
-        <meta
-          name="description"
-          content="The Global Plastics Hub is the largest global platform for technical resources, integrated data, and collaborative action on plastic pollution."
-        />
-        <title>Global Plastics Hub</title>
       </Head>
+      <DefaultSeo />
       <LoadMotomoAnalytics />
       <a href="#main-content" className="skip-link">
         Skip to main content
