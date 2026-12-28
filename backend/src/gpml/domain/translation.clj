@@ -47,7 +47,9 @@
    "initiative"           #{:q2 :q3 :q4 :q5 :q6 :q7 :q8 :q9 :q10 :q11 :q12 :q13 :q14
                             :q15 :q16 :q17 :q18 :q19 :q20 :q21 :q22 :q23 :q24
                             :title :summary :info_docs}
-   "case_study"           #{:title :summary :challenge_and_solution}
+   "case_study"           #{:title :summary :challenge_and_solution
+                            :plastic_pollution_challenges :interventions :success_stories
+                            :lessons_learned}
    "project"              #{:title :summary :background :purpose :info_docs :highlights :outcomes}})
 
 (def topic-type->table
@@ -111,7 +113,11 @@
                            :info_docs :info_docs}
    "case_study"           {:title :title
                            :summary :description
-                           :challenge_and_solution :challenge_and_solution}
+                           :challenge_and_solution :challenge_and_solution
+                           :plastic_pollution_challenges :plastic_pollution_challenges
+                           :interventions :interventions
+                           :success_stories :success_stories
+                           :lessons_learned :lessons_learned}
    "project"              {:title :title
                            :summary :summary
                            :background :background

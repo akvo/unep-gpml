@@ -361,7 +361,7 @@ function convertYouTubeUrlToEmbed(url) {
   }
 }
 
-const AdminDropdown = ({ data }) => {
+export const AdminDropdown = ({ data }) => {
   return (
     <Popover
       placement="bottomLeft"

@@ -80,6 +80,41 @@ const getKeyByValue = (value) => {
   )
 }
 
+// Case study sections, written as long free text
+const CASE_STUDY_SECTIONS = [
+  {
+    name: 'plasticPollutionChallenges',
+    label: 'Plastic Pollution Challenges',
+    hint:
+      'Please provide the context and challenges this case study addresses.',
+  },
+  {
+    name: 'interventions',
+    label: 'Interventions',
+    hint:
+      'Please describe the overview of an intervention to address the above plastic pollution challenges.',
+  },
+  {
+    name: 'successStories',
+    label: 'Success Stories',
+    hint:
+      'Please describe the success stories and underlying factors this case study highlights.',
+  },
+  {
+    name: 'lessonsLearned',
+    label: 'Lessons Learned',
+    hint:
+      'Please describe the lessons learned and challenges, and what could have been done better or differently.',
+  },
+]
+const CASE_STUDY_SECTION_NAMES = CASE_STUDY_SECTIONS.map(({ name }) => name)
+
+const countWords = (value) =>
+  String(value || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length
+
 // Form configurations with layout
 const formConfigs = {
   Project: {
@@ -616,6 +651,9 @@ const formConfigs = {
           required: true,
         },
       ],
+      ...CASE_STUDY_SECTIONS.map((section) => [
+        { ...section, span: 24, required: true, maxWords: 300 },
+      ]),
       [
         { name: 'relatedContent', span: 12 },
         { name: 'infoDocs', span: 12 },
@@ -706,6 +744,10 @@ const FormField = React.memo(
         case 'abstract':
         case 'background':
         case 'purpose':
+        case 'plasticPollutionChallenges':
+        case 'interventions':
+        case 'successStories':
+        case 'lessonsLearned':
         case 'url':
         case 'registrationUrl':
         case 'recording':
@@ -723,10 +765,11 @@ const FormField = React.memo(
               name === 'abstract' ||
               name === 'description' ||
               name === 'purpose' ||
-              name === 'background' ? (
+              name === 'background' ||
+              CASE_STUDY_SECTION_NAMES.includes(name) ? (
                 <Input.TextArea
                   {...input}
-                  rows={4}
+                  rows={CASE_STUDY_SECTION_NAMES.includes(name) ? 6 : 4}
                   className={`${
                     meta.touched && meta.error && !meta.valid
                       ? 'ant-input-status-error'
@@ -743,6 +786,14 @@ const FormField = React.memo(
                   }`}
                 />
               )}{' '}
+              {fieldConfig?.maxWords && (
+                <p className="field-hint">
+                  {fieldConfig.hint}
+                  <span className="word-count">
+                    {countWords(input.value)} / {fieldConfig.maxWords} words
+                  </span>
+                </p>
+              )}
               {meta.touched && meta.error && (
                 <p
                   color="error"
@@ -1983,6 +2034,13 @@ const DynamicContentForm = () => {
           }
         } else if (field.required && !values[field.name]) {
           errors[field.name] = 'Required'
+        }
+        if (
+          !errors[field.name] &&
+          field.maxWords &&
+          countWords(values[field.name]) > field.maxWords
+        ) {
+          errors[field.name] = `Maximum ${field.maxWords} words`
         }
       })
 

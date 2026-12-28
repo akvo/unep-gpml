@@ -25,6 +25,21 @@
             }
         }
 
+        .field-hint {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 4px;
+            font-size: 13px;
+            line-height: 18px;
+            color: #8c8c8c;
+
+            .word-count {
+                margin-left: auto;
+                white-space: nowrap;
+            }
+        }
+
         .preview-img {
             margin-top: 10px;
             margin-bottom: 10px;
