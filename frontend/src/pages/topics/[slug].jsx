@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 import Image from 'next/image'
 import { Trans } from '@lingui/macro'
 import { getStrapiUrl, transformStrapiResponse } from '../../utils/misc'
@@ -55,9 +55,7 @@ function TopicPage() {
 
   return (
     <>
-      <Head>
-        <title>{topic.name} | UNEP GPML Digital Platform</title>
-      </Head>
+      <Seo title={topic.name} description={topic.pageIntro} />
       <div className={styles.topicPage}>
         <div className={styles.topicHeader}>
           {getIconUrl(topic.icon) && (

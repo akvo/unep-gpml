@@ -1,6 +1,7 @@
 import React from 'react'
 import CountryLib from '../../modules/country-dashboard/view'
 import Head from 'next/head'
+import Seo from '../../components/seo'
 import { loadCatalog } from '../../translations/utils'
 
 function CountryView({ isAuthenticated }) {
@@ -14,8 +15,13 @@ function CountryView({ isAuthenticated }) {
             }
           }
         `}</style>
-        <title>Country Dashboard | UNEP GPML Digital Platform</title>
       </Head>
+      {/* No canonical URL: the country is chosen in the query string */}
+      <Seo
+        title="Country Dashboard"
+        description="Country profiles of plastic production, trade, consumption, waste management and environmental impact, with the policies behind them."
+        canonical={false}
+      />
       <CountryLib isAuthenticated={isAuthenticated} />
     </>
   )

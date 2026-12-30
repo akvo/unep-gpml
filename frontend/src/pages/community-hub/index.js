@@ -13,7 +13,7 @@ import api from '../../utils/api'
 import StakeholderCard from '../../components/stakeholder-card/stakeholder-card'
 import Link from 'next/link'
 import DetailModal from '../../modules/community-hub/modal'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 
 const itemsPerPage = 30
 
@@ -160,9 +160,10 @@ const CommunityHub = ({ setLoginVisible, isAuthenticated, profile }) => {
   }
   return (
     <div className={kbStyles.knowledgeHub} id="main-content">
-      <Head>
-        <title>Partner Network | Global Plastics Hub</title>
-      </Head>
+      <Seo
+        title="Partner Network"
+        description="The organisations and individuals working together in the Global Partnership on Plastic Pollution and Marine Litter."
+      />
       <aside className="filter-sidebar">
         <div className="sticky">
           <Input

@@ -29,6 +29,7 @@ import { useRouter } from 'next/router'
 import { auth0Client } from '../../utils/misc'
 import { loadCatalog } from '../../translations/utils'
 import Head from 'next/head'
+import Seo from '../../components/seo'
 
 function Partnership({ isAuthenticated }) {
   const router = useRouter()
@@ -300,9 +301,10 @@ function Partnership({ isAuthenticated }) {
 
   return (
     <div className={styles.partnership}>
-      <Head>
-        <title>Join The Partnership | Global Plastics Hub</title>
-      </Head>
+      <Seo
+        title="Join The Partnership"
+        description="Join the multi-stakeholder partnership that brings together all the actors working on plastic pollution and marine litter prevention and reduction."
+      />
       <div className="hero">
         <div className="container" id="main-content">
           <Row align="middle" gutter={[24, 16]}>

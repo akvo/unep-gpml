@@ -1,7 +1,7 @@
 import axios from 'axios'
 import styles from './style.module.scss'
 import moment from 'moment'
-import Head from 'next/head'
+import Seo from '../../components/seo'
 import { getStrapiUrl, transformStrapiResponse } from '../../utils/misc'
 import Image from 'next/image'
 import { loadCatalog } from '../../translations/utils'
@@ -9,9 +9,12 @@ import { loadCatalog } from '../../translations/utils'
 const StrapiPage = ({ pageData }) => {
   return (
     <div className={styles.page}>
-      <Head>
-        <title>{pageData.title}</title>
-      </Head>
+      <Seo
+        title={pageData.title}
+        description={pageData.content}
+        image={pageData.cover?.data?.attributes?.url}
+        type="article"
+      />
       <div className="container" id="main-content">
         <div className="cover">
           <Image

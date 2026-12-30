@@ -3,7 +3,7 @@ import KnowledgeLib from '../../../modules/knowledge-lib/view'
 import { UIStore } from '../../../store'
 import api from '../../../utils/api'
 import { loadCatalog } from '../../../translations/utils'
-import Head from 'next/head'
+import Seo from '../../../components/seo'
 
 function KnowledgeLibrary({ isAuthenticated }) {
   const { landing } = UIStore.useState((s) => ({
@@ -26,9 +26,10 @@ function KnowledgeLibrary({ isAuthenticated }) {
 
   return (
     <>
-      <Head>
-        <title>Knowledge Library | UNEP GPML Digital Platform</title>
-      </Head>
+      <Seo
+        title="Knowledge Library"
+        description="Browse the policies, action plans, technical and financing resources, case studies and events shared on the Global Plastics Hub."
+      />
       <KnowledgeLib isAuthenticated={isAuthenticated} />
     </>
   )

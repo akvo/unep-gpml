@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import styles from './index.module.scss'
-import Head from 'next/head'
+import Seo from '../../../components/seo'
 import { Empty, Select, Spin, notification } from 'antd'
 import { getStrapiUrl } from '../../../utils/misc'
 import axios from 'axios'
@@ -75,9 +75,10 @@ function CapacityBuilding({ initialItems }) {
 
   return (
     <>
-      <Head>
-        <title>Learning Centre | Global Plastics Hub</title>
-      </Head>
+      <Seo
+        title="Learning Centre"
+        description="Courses, guides and learning materials on plastic pollution and marine litter."
+      />
       <div className={`${styles.learningCentre} container`} id="main-content">
         <h1>
           <Trans>Learning Centre</Trans>

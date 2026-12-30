@@ -4,6 +4,7 @@ import styles from './index.module.scss'
 import dynamic from 'next/dynamic'
 import useLayerInfo from '../../../hooks/useLayerInfo'
 import { loadCatalog } from '../../../translations/utils'
+import Seo from '../../../components/seo'
 import { useRouter } from 'next/router'
 import { useGlobalLayer, setGlobalLayer } from '../../../hooks/useGlobalLayer'
 
@@ -35,6 +36,10 @@ const MapAndLayerPage = () => {
 
     return (
     <div className={styles.container}>
+      <Seo
+        title="Data Maps"
+        description="Interactive maps and data layers on plastic production, trade, waste and pollution around the world."
+      />
       <Sidebar alt countryDashboard={false} layers={layers.layers} />
       <DynamicMap
         initialViewProperties={{
