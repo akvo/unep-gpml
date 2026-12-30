@@ -6,6 +6,9 @@ import { getTypeByResource } from '../../modules/flexible-forms/view'
 import { loadCatalog } from '../../translations/utils'
 import Head from 'next/head'
 import ProjectDetail from '../../modules/project-detail/project-detail'
+import CaseStudyDetail, {
+  CASE_STUDY_TRANSLATABLE_FIELDS,
+} from '../../modules/case-study-detail/case-study-detail'
 import translationService from '../../utils/translationService'
 import { LoadingOutlined } from '@ant-design/icons'
 import { Trans } from '@lingui/macro'
@@ -65,7 +68,9 @@ const Details = ({
           const translated = await translationService.getTranslatedResources(
             [dataWithType],
             router.locale,
-            ['title', 'summary', 'background', 'purpose', 'highlights']
+            type === 'case-study'
+              ? CASE_STUDY_TRANSLATABLE_FIELDS
+              : ['title', 'summary', 'background', 'purpose', 'highlights']
           )
 
           setData(translated[0])
@@ -128,6 +133,8 @@ const Details = ({
         <ProjectDetail
           {...{ data, setLoginVisible, isAuthenticated, isServer: true }}
         />
+      ) : type === 'case-study' ? (
+        <CaseStudyDetail {...{ data }} />
       ) : (
         <NewDetailsView
           serverData={data}

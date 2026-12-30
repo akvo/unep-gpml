@@ -1,3 +1,4 @@
+import humps from 'humps'
 import api from './api'
 
 class TranslationService {
@@ -68,7 +69,9 @@ class TranslationService {
       const params = new URLSearchParams({
         topics,
         language,
-        fields: fields.join(','),
+        // The query string is built by hand, so the api client does not
+        // decamelize it: send the snake_case names the backend stores
+        fields: fields.map((field) => humps.decamelize(field)).join(','),
       })
 
       const response = await api.get(`/bulk-translations?${params.toString()}`)

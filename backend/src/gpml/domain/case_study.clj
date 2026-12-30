@@ -159,6 +159,30 @@
       {:description "Case Study's challenge and solution description."
        :type "string"}}
      [string? {:min 1}]]
+    [:plastic_pollution_challenges
+     {:optional true
+      :swagger
+      {:description "Context and plastic pollution challenges the Case Study addresses."
+       :type "string"}}
+     [string? {:min 1}]]
+    [:interventions
+     {:optional true
+      :swagger
+      {:description "Overview of the interventions addressing the plastic pollution challenges."
+       :type "string"}}
+     [string? {:min 1}]]
+    [:success_stories
+     {:optional true
+      :swagger
+      {:description "Success stories and underlying factors the Case Study highlights."
+       :type "string"}}
+     [string? {:min 1}]]
+    [:lessons_learned
+     {:optional true
+      :swagger
+      {:description "Lessons learned, challenges and what could have been done differently."
+       :type "string"}}
+     [string? {:min 1}]]
     [:external_link
      {:optional true
       :swagger

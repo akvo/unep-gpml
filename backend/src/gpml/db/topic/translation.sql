@@ -116,7 +116,11 @@ SELECT
   language,
   title,
   description AS summary,  -- Normalize to match detail API
-  challenge_and_solution   -- Add missing translatable field
+  challenge_and_solution,  -- Add missing translatable field
+  plastic_pollution_challenges,
+  interventions,
+  success_stories,
+  lessons_learned
 FROM case_study
 WHERE id IN (:v*:topic-ids);
 

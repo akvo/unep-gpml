@@ -1,0 +1,22 @@
+@import '../../styles/vars.scss';
+
+// Additions to the project detail layout (project-detail/style.module.scss)
+.caseStudy {
+  :global {
+    .head {
+      .meta {
+        flex-wrap: wrap;
+        row-gap: 10px;
+      }
+    }
+
+    // Keep the line breaks typed in the form
+    .section-text {
+      white-space: pre-line;
+    }
+
+    .cover-img {
+      margin-bottom: 30px;
+    }
+  }
+}
