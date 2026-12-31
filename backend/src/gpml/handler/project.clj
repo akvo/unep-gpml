@@ -9,7 +9,6 @@
    [gpml.domain.types :as dom.types]
    [gpml.handler.file :as handler.file]
    [gpml.handler.resource.geo-coverage :as handler.geo-coverage]
-   [gpml.handler.resource.permission :as h.r.permission]
    [gpml.handler.resource.related-content :as handler.resource.related-content]
    [gpml.handler.resource.tag :as handler.resource.tag]
    [gpml.handler.responses :as r]
@@ -18,93 +17,11 @@
    [gpml.service.permissions :as srv.permissions]
    [gpml.util :as util]
    [gpml.util.email :as email]
-   [gpml.util.malli :as util.malli]
-   [gpml.util.postgresql :as pg-util]
    [gpml.util.sql :as sql-util]
    [integrant.core :as ig]
-   [malli.util :as mu]
-   [taoensso.timbre :as timbre])
+   [malli.util :as mu])
   (:import
    [java.sql SQLException]))
-
-(defn- update-project [{:keys [db logger]} {:keys [parameters]}]
-  (try
-    (jdbc/with-db-transaction [conn (:spec db)]
-      (let [id (get-in parameters [:path :id])
-            {:keys [ids]} (db.prj/opts->db-opts {:ids [id]})
-            old-project (first (db.prj/get-projects conn {:filters {:ids ids}}))]
-        (if-not (seq old-project)
-          (r/bad-request {:success? false :reason
-                          :failed-to-update-project})
-          (let [{:keys [geo_coverage_type
-                        geo_coverage_countries
-                        geo_coverage_country_groups
-                        geo_coverage_country_states] :as body} (:body parameters)
-                db-project (db.prj/project->db-project body)
-                updated-values (db.prj/update-project conn
-                                                      {:updates db-project
-                                                       :id id})
-                new-geo-coverage-type (keyword geo_coverage_type)
-                old-geo-coverage-type (keyword (:geo_coverage_type old-project))]
-            (if (= updated-values 1)
-              (let [result (cond
-                             (and (= new-geo-coverage-type :global)
-                                  (= old-geo-coverage-type :global))
-                             {:success? true}
-
-                             (and (= new-geo-coverage-type :global)
-                                  (not= old-geo-coverage-type :global))
-                             (handler.geo-coverage/delete-resource-geo-coverage conn :project id)
-
-                             :else
-                             (handler.geo-coverage/update-resource-geo-coverage conn
-                                                                                :project
-                                                                                id
-                                                                                new-geo-coverage-type
-                                                                                {:countries geo_coverage_countries
-                                                                                 :country-groups geo_coverage_country_groups
-                                                                                 :country-states geo_coverage_country_states}))]
-                (if (:success? result)
-                  (r/ok result)
-                  (throw (ex-info "Failed to update project geo coverage" {}))))
-              (throw (ex-info "Failed to update project" {:updated-values updated-values})))
-            (r/ok {:success? true})))))
-    (catch Exception e
-      (timbre/with-context+ parameters
-        (log logger :error :failed-to-update-project e))
-      (r/server-error {:success? false
-                       :reason :failed-to-update-project
-                       :error-details {:error (if (instance? SQLException e)
-                                                (pg-util/get-sql-state e)
-                                                (.getMessage e))}}))))
-
-(defn- delete-project [{:keys [db logger]} {:keys [parameters]}]
-  (try
-    (let [project-id (get-in parameters [:path :id])
-          opts {:ids [project-id]}
-          db-opts (db.prj/opts->db-opts opts)
-          filters (select-keys db-opts [:ids])
-          deleted-values (db.prj/delete-projects (:spec db)
-                                                 {:filters filters})]
-      (if (= deleted-values 1)
-        (let [{:keys [success?] :as delete-ctx-result} (srv.permissions/delete-resource-context
-                                                        {:conn (:spec db)
-                                                         :logger logger}
-                                                        {:resource-id project-id
-                                                         :context-type-name :project})]
-          (if success?
-            (r/ok {:success? true})
-            (r/server-error delete-ctx-result)))
-        (r/server-error {:success? false
-                         :reason :could-not-delete-project})))
-    (catch Exception e
-      (timbre/with-context+ parameters
-        (log logger :error :failed-to-delete-project e))
-      (r/server-error {:success? false
-                       :reason :failed-to-delete-project
-                       :error-details {:error (if (instance? SQLException e)
-                                                (pg-util/get-sql-state e)
-                                                (.getMessage e))}}))))
 
 (defn- create-project [{:keys [logger email-config] :as config}
                        conn
@@ -319,47 +236,4 @@
   [_ _]
   {200 {:body (-> handler.util/default-ok-response-body-schema
                   (mu/assoc :projects [:maybe [:sequential dom.prj/Project]]))}
-   500 {:body handler.util/default-error-response-body-schema}})
-
-(defmethod ig/init-key :gpml.handler.project/put
-  [_ config]
-  (fn [{:keys [user parameters] :as req}]
-    (if (h.r.permission/operation-allowed?
-         config
-         {:user-id (:id user)
-          :entity-type :project
-          :entity-id (get-in parameters [:path :id])
-          :operation-type :update})
-      (update-project config req)
-      (r/forbidden {:message "Unauthorized"}))))
-
-(defmethod ig/init-key :gpml.handler.project/put-params
-  [_ _]
-  {:path (mu/select-keys dom.prj/Project [:id])
-   :body (mu/optional-keys (util.malli/dissoc dom.prj/Project [:id :stakeholder_id]))})
-
-(defmethod ig/init-key :gpml.handler.project/put-responses
-  [_ _]
-  {200 {:body handler.util/default-ok-response-body-schema}
-   500 {:body handler.util/default-error-response-body-schema}})
-
-(defmethod ig/init-key :gpml.handler.project/delete
-  [_ config]
-  (fn [{:keys [user parameters] :as req}]
-    (if (h.r.permission/operation-allowed?
-         config
-         {:user-id (:id user)
-          :entity-type :project
-          :entity-id (get-in parameters [:path :id])
-          :operation-type :delete})
-      (delete-project config req)
-      (r/forbidden {:message "Unauthorized"}))))
-
-(defmethod ig/init-key :gpml.handler.project/delete-params
-  [_ _]
-  {:path (mu/select-keys dom.prj/Project [:id])})
-
-(defmethod ig/init-key :gpml.handler.project/delete-responses
-  [_ _]
-  {200 {:body handler.util/default-ok-response-body-schema}
    500 {:body handler.util/default-error-response-body-schema}})

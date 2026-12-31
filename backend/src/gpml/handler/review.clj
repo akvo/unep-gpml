@@ -16,8 +16,7 @@
    [gpml.util.regular-expressions :as util.regex]
    [integrant.core :as ig]
    [malli.util :as mu]
-   [ring.util.response :as resp]
-   [taoensso.timbre :as timbre])
+   [ring.util.response :as resp])
   (:import
    (java.sql SQLException)))
 
@@ -92,19 +91,6 @@
                       texts
                       (mapv email/text->basic-html-email texts))
     (conj c review)))
-
-(defn- new-multiple-review [logger db email-config topic-type topic-id reviewers assigned-by]
-  (let [topic-type* (util/get-internal-topic-type topic-type)]
-    (jdbc/with-db-transaction [conn (:spec db)]
-      (db.review/delete-reviews conn {:topic-type topic-type* :topic-id topic-id})
-      (resp/response {:reviews (reduce (partial new-review* {:logger logger
-                                                             :conn conn
-                                                             :email-config email-config
-                                                             :topic-type topic-type*
-                                                             :topic-id topic-id
-                                                             :assigned-by assigned-by})
-                                       []
-                                       reviewers)}))))
 
 (defn- change-reviewers [logger db email-config topic-type topic-id reviewers user]
   (let [topic-type* (util/get-internal-topic-type topic-type)
@@ -185,22 +171,6 @@
     (if (h.r.permission/super-admin? config (:id user))
       (get-reviewers config query)
       (r/forbidden {:message "Unauthorized"}))))
-
-(defmethod ig/init-key :gpml.handler.review/new-multiple-review
-  [_ {:keys [db email-config logger] :as config}]
-  (fn [{{{:keys [topic-type topic-id]} :path
-         {:keys [reviewers]} :body} :parameters
-        user :user
-        :as req}]
-    (try
-      (if (h.r.permission/super-admin? config (:id user))
-        (new-multiple-review logger db email-config topic-type topic-id reviewers (:id user))
-        (r/forbidden {:message "Unauthorized"}))
-      (catch Exception t
-        (timbre/with-context+ {:req-params (:parameters req)
-                               :user-id (:id user)}
-          (log logger :error :failed-add-multiple-reviews t))
-        (r/server-error {:success? false})))))
 
 (defn- get-reviews [db topic-type topic-id]
   (let [conn (:spec db)

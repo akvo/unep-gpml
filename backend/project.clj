@@ -29,7 +29,6 @@
                  [com.fasterxml.jackson.dataformat/jackson-dataformat-smile ~jackson-version]
                  [com.github.seancorfield/honeysql "2.5.1103"]
                  [com.github.seancorfield/next.jdbc "1.3.909"]
-                 [com.google.cloud.sql/postgres-socket-factory "1.16.0"]
                  [com.google.cloud/google-cloud-storage "2.34.0" :exclusions [com.google.guava/failureaccess
                                                                               org.checkerframework/checker-qual]]
                  [com.google.errorprone/error_prone_annotations "2.24.1"]
@@ -73,6 +72,7 @@
                  [org.eclipse.jetty/jetty-xml "11.0.20"]
                  [org.jsoup/jsoup "1.15.3"]
                  [org.postgresql/postgresql "42.7.2"]
+                 [org.slf4j/slf4j-api "2.0.12"]
                  [org.slf4j/slf4j-nop "2.0.12"]
                  [pogonos "0.2.1"]
                  [ovotech/clj-gcp "0.6.15" :exclusions [com.google.auth/google-auth-library-oauth2-http
